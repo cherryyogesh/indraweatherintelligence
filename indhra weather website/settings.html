@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Settings</title>
+    <link rel="stylesheet" href="settings.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <i class="fa-solid fa-cloud-showers-water logo-icon"></i>
+                <div>
+                    <h2>INDRA</h2>
+                    <p>Weather Dashboard</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html"><i class="fa-solid fa-cloud"></i> Forecast</a>
+                <a href="analytics.html"><i class="fa-solid fa-chart-simple"></i> Analytics</a>
+                <a href="alerts.html"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="settings.html" class="active"><i class="fa-solid fa-gear"></i> Settings</a>
+            </a></nav><a href="search.html" class="active"><i class="fa-chart-simple"></i> <search></search>
+            <div class="footer-credit">
+                <p>&copy; 2026 INDRA Meteorology</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-title">
+                    <h1>Configuration Settings</h1>
+                    <p>Customize system preferences, measurement units, and alert thresholds</p>
+                </div>
+            </header>
+
+            <!-- Settings Panel Wrapper -->
+            <section class="settings-wrapper">
+                <form id="settings-form">
+                    
+                    <!-- Section: General Preferences -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-sliders"></i> General Preferences</h3>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label for="unit-system">Measurement Units</label>
+                                <p>Choose between Metric (°C, km/h) or Imperial (°F, mph) systems.</p>
+                            </div>
+                            <select id="unit-system" class="setting-control">
+                                <option value="metric">Metric (°C, km/h)</option>
+                                <option value="imperial">Imperial (°F, mph)</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label for="update-interval">Data Refresh Interval</label>
+                                <p>Set how frequently dashboard radar data auto-updates.</p>
+                            </div>
+                            <select id="update-interval" class="setting-control">
+                                <option value="5">Every 5 Minutes</option>
+                                <option value="15">Every 15 Minutes</option>
+                                <option value="30">Every 30 Minutes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section: Notifications & Alerts -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-bell"></i> Notification Controls</h3>
+                        <div class="setting-row toggle-row">
+                            <div class="setting-info">
+                                <label>Critical Weather Push Alerts</label>
+                                <p>Receive immediate browser notifications for severe flash floods or storms.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="push-alerts" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-row toggle-row">
+                            <div class="setting-info">
+                                <label>Sound Accompaniments</label>
+                                <p>Play a subtle auditory ping when new alerts arrive in the stream.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="alert-sounds">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Actions Bar -->
+                    <div class="settings-actions">
+                        <span class="status-msg" id="save-status"></span>
+                        <button type="submit" class="save-btn">Save Configuration</button>
+                    </div>
+
+                </form>
+            </section>
+        </main>
+    </div>
+    <script src="settings.js"></script>
+</body>
+</html>

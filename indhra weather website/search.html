@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Regional Intelligence Search</title>
+    <!-- Leaflet CSS for regional mapping -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="search.css">
+    <!-- FontAwesome for iconography -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <i class="fa-solid fa-cloud-showers-water logo-icon"></i>
+                <div>
+                    <h2>INDRA</h2>
+                    <p>Weather Dashboard</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html"><i class="fa-solid fa-cloud"></i> Forecast</a>
+                <a href="analytics.html"><i class="fa-solid fa-chart-simple"></i> Analytics</a>
+                <a href="alerts.html"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="search.html" class="active"><i class="fa-solid fa-magnifying-glass"></i> Region Search</a>
+                <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="footer-credit">
+                <p>&copy; 2026 INDRA Meteorology</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <!-- Search Bar Header Section -->
+            <header class="search-header">
+                <form id="search-form" class="search-box-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search city, town, or village name... (e.g., Visakhapatnam, Bheemunipatnam, Araku)" autocomplete="off">
+                    <button type="submit" class="search-submit-btn">Analyze Region</button>
+                </form>
+            </header>
+
+            <!-- Placeholder View / Prompt State -->
+            <div id="search-placeholder" class="empty-state">
+                <i class="fa-solid fa-map-marked-alt placeholder-icon"></i>
+                <h2>Regional Intelligence Lookup</h2>
+                <p>Enter any location above to generate a localized historical synopsis, comprehensive forecast matrix, active geo-fenced alerts, and live telemetry mapping.</p>
+            </div>
+
+            <!-- Dashboard Dynamic Results Container (Hidden initially) -->
+            <div id="search-results" class="results-layout dashboard-hidden">
+                
+                <!-- Row 1: Header Meta Details -->
+                <div class="region-title-bar">
+                    <h1 id="res-location-name">Visakhapatnam</h1>
+                    <span id="res-region-type" class="type-badge">Municipal Corporation</span>
+                </div>
+
+                <!-- Grid Layout Blocks -->
+                <div class="info-grid">
+                    
+                    <!-- Box A: Historical Archive & Profile -->
+                    <div class="info-card span-2">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> Regional Historical Synopsis</h3>
+                        <p id="res-history-text" class="history-prose">Loading historical record profile data...</p>
+                    </div>
+
+                    <!-- Box B: Live & Forecast Overview -->
+                    <div class="info-card">
+                        <h3><i class="fa-solid fa-cloud-sun"></i> Current & Forecast Matrix</h3>
+                        <div class="forecast-metric-row">
+                            <span class="metric-lbl">Current Temp:</span>
+                            <span id="res-temp" class="metric-val">--</span>
+                        </div>
+                        <div class="forecast-metric-row">
+                            <span class="metric-lbl">Condition:</span>
+                            <span id="res-condition" class="metric-val">--</span>
+                        </div>
+                        <div class="forecast-metric-row">
+                            <span class="metric-lbl">Rain Probability:</span>
+                            <span id="res-rain-prob" class="metric-val">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Box C: Analytics Checkpoints -->
+                    <div class="info-card">
+                        <h3><i class="fa-solid fa-chart-line"></i> Meteorological Analytics</h3>
+                        <div class="analytics-stat">
+                            <span class="stat-lbl">Annual Avg Rainfall</span>
+                            <h2 id="res-an-rainfall">--</h2>
+                        </div>
+                        <div class="analytics-stat">
+                            <span class="stat-lbl">Peak Climatic Index</span>
+                            <h2 id="res-an-humidity">--</h2>
+                        </div>
+                    </div>
+
+                    <!-- Box D: Geo-fenced Alerts -->
+                    <div class="info-card">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Active Geo-Alerts</h3>
+                        <div id="res-alerts-container">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Box E: Map Canvas Grid Segment -->
+                    <div class="info-card span-2 map-card">
+                        <h3><i class="fa-solid fa-layer-group"></i> Localized Geo-Radar Positioning</h3>
+                        <div id="regional-map"></div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet Infrastructure Engine Map scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="search.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Weather Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <!-- Font Awesome for sleek modern icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <i class="fa-solid fa-cloud-bolt logo-icon"></i>
+                <div class="logo-text">
+                    <h2>INDRA</h2>
+                    <span>Weather Dashboard</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html" class="nav-item active"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html" class="nav-item"><i class="fa-solid fa-cloud"></i> Forecast</a>
+                <a href="analytics.html" class="nav-item"><i class="fa-solid fa-chart-simple"></i> Analytics</a>
+                <a href="alerts.html" class="nav-item"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html" class="nav-item"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="settings.html" class="nav-item"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title">
+                    <h1>Weather Dashboard</h1>
+                    <p>Real-time meteorological monitoring for Visakhapatnam</p>
+                </div>
+                <div class="header-time" id="live-clock">
+                    <div class="date">Friday, Jul 10, 2026</div>
+                    <div class="time">02:04 PM</div>
+                </div>
+            </header>
+
+            <!-- Dashboard Grid Elements -->
+            <div class="dashboard-grid">
+                <!-- Current Weather Primary Card -->
+                <div class="card current-weather-card">
+                    <div class="card-body">
+                        <div class="weather-main">
+                            <i class="fa-solid fa-sun weather-hero-icon"></i>
+                            <div class="temperature-container">
+                                <span class="main-temp">30°C</span>
+                                <span class="weather-desc">Sunny & Clear</span>
+                            </div>
+                        </div>
+                        <div class="weather-meta">
+                            <div class="meta-item">
+                                <span class="label">Feels Like</span>
+                                <span class="value">34°C</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="label">High / Low</span>
+                                <span class="value">32° / 26°</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid Details -->
+                <div class="metrics-subgrid">
+                    <div class="card metric-card">
+                        <div class="metric-icon uv-icon"><i class="fa-solid fa-sun"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">UV Index</span>
+                            <span class="metric-value">6.5 <small>(Moderate)</small></span>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="metric-icon humidity-icon"><i class="fa-solid fa-droplet"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Humidity</span>
+                            <span class="metric-value">78%</span>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="metric-icon wind-icon"><i class="fa-solid fa-wind"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Wind Speed</span>
+                            <span class="metric-value">18 km/h</span>
+                        </div>
+                    </div>
+
+                    <div class="card metric-card">
+                        <div class="metric-icon pressure-icon"><i class="fa-solid fa-gauge"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Barometric Pressure</span>
+                            <span class="metric-value">1009 hPa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="dashboard.js"></script>
+</body>
+</html>

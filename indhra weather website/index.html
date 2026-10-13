@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Weather Intelligence Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="loader-circle"></div>
+        <h1>INDRA</h1>
+        <p>Loading Weather Intelligence...</p>
+    </div>
+
+    <div class="background">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-cloud-sun-rain"></i>
+                <div>
+                    <h2>INDRA</h2>
+                    <span>Weather Dashboard</span>
+                </div>
+            </div>
+            <nav>
+                <a href="dashboard.html" class="active">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+                <a href="forecast.html">
+                    <i class="fa-solid fa-cloud"></i>
+                    Forecast
+                </a>
+                <a href="analytics.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Analytics
+                </a>
+                <a href="alerts.html">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    Alerts
+                </a>
+                <a href="map.html">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    Weather Map
+                </a>
+                <a href="settings.html">
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </a>
+            </nav>
+        </aside>
+
+        <main class="content">
+
+            <header class="topbar">
+                <div>
+                    <h1>Intelligent Natural Disaster & Rainfall Analytics</h1>
+                    <p>Professional Weather Intelligence Dashboard</p>
+                </div>
+
+                <div class="topbar-search">
+                    <div class="search-box">
+                        <input type="text" id="citySearchInput" placeholder="Enter city name...">
+                        <button id="citySearchBtn">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <div id="currentDate">Monday, 10 July 2026</div>
+                    <div id="currentTime">10:30 AM</div>
+                    <button id="themeBtn">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <section class="hero">
+                <div class="weather-card">
+                    <div class="weather-left">
+                        <img data-weather="icon" src="https://openweathermap.org/img/wn/10d@2x.png" alt="Weather">
+                        <div>
+                            <h1 data-weather="temp">28°C</h1>
+                            <h3 data-weather="desc">Partly Cloudy</h3>
+                            <p data-weather="city">Visakhapatnam</p>
+                        </div>
+                    </div>
+
+                    <div class="weather-right">
+                        <div class="mini-card">
+                            <span>Humidity</span>
+                            <h2 data-weather="humidity">78%</h2>
+                        </div>
+                        <div class="mini-card">
+                            <span>Wind</span>
+                            <h2 data-weather="wind">18 km/h</h2>
+                        </div>
+                        <div class="mini-card">
+                            <span>Pressure</span>
+                            <h2 data-weather="pressure">1012 hPa</h2>
+                        </div>
+                        <div class="mini-card">
+                            <span>Visibility</span>
+                            <h2 data-weather="visibility">8 km</h2>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="overview">
+                <div class="section-title">
+                    <h2>Today's Highlights</h2>
+                </div>
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <i class="fa-solid fa-sun"></i>
+                        <h3>UV Index</h3>
+                        <h2>6.5</h2>
+                    </div>
+                    <div class="overview-card">
+                        <i class="fa-solid fa-droplet"></i>
+                        <h3>Humidity</h3>
+                        <h2>78%</h2>
+                    </div>
+                    <div class="overview-card">
+                        <i class="fa-solid fa-cloud-rain"></i>
+                        <h3>Rain Chance</h3>
+                        <h2>65%</h2>
+                    </div>
+                    <div class="overview-card">
+                        <i class="fa-solid fa-wind"></i>
+                        <h3>Wind Speed</h3>
+                        <h2>18 km/h</h2>
+                    </div>
+                    <div class="overview-card">
+                        <i class="fa-solid fa-sun"></i>
+                        <h3>Sunrise</h3>
+                        <h2>5:32 AM</h2>
+                    </div>
+                    <div class="overview-card">
+                        <i class="fa-solid fa-moon"></i>
+                        <h3>Sunset</h3>
+                        <h2>6:41 PM</h2>
+                    </div>
+                </div>
+            </section>
+
+            <section id="forecast">
+                <div class="section-title">
+                    <h2>7-Day Weather Forecast</h2>
+                </div>
+                <div class="forecast-grid">
+                    <div class="forecast-card">
+                        <h4>Mon</h4>
+                        <img src="https://openweathermap.org/img/wn/01d@2x.png" alt="">
+                        <h3>30°C</h3>
+                        <p>Sunny</p>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Tue</h4>
+                        <img src="https://openweathermap.org/img/wn/02d@2x.png" alt="">
+                        <h3>29°C</h3>
+                        <p>Cloudy</p>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Wed</h4>
+                        <img src="https://openweathermap.org/img/wn/10d@2x.png" alt="">
+                        <h3>27°C</h3>
+                        <p>Rain</p>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Thu</h4>
+                        <img src="https://openweathermap.org/img/wn/04d@2x.png" alt="">
+                        <h3>28°C</h3>
+                        <p>Overcast</p>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Fri</h4>
+                        <img src="https://openweathermap.org/img/wn/03d@2x.png" alt="">
+                        <h3>31°C</h3>
+                        <p>Partly Cloudy</p>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Sat</h4>
+                        <img src="https://openweathermap.org/img/wn/09d@2x.png" alt="">
+                        <h3>26°C</h3>
+                        <p>Shower</p>
+                    </div>
+                    <div class="forecast-card">
+                        <h4>Sun</h4>
+                        <img src="https://openweathermap.org/img/wn/11d@2x.png" alt="">
+                        <h3>25°C</h3>
+                        <p>Thunderstorm</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="analytics">
+                <div class="section-title">
+                    <h2>Weather Analytics</h2>
+                </div>
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Temperature Trend</h3>
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Rainfall Analysis</h3>
+                        <canvas id="rainChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="aqi-section">
+                <div class="section-title">
+                    <h2>Air Quality</h2>
+                </div>
+                <div class="aqi-card">
+                    <div class="aqi-score">
+                        <h1>42</h1>
+                        <span>GOOD</span>
+                    </div>
+                    <div class="aqi-details">
+                        <div>
+                            <h4>PM2.5</h4>
+                            <p>18 µg/m³</p>
+                        </div>
+                        <div>
+                            <h4>PM10</h4>
+                            <p>30 µg/m³</p>
+                        </div>
+                        <div>
+                            <h4>Ozone</h4>
+                            <p>52</p>
+                        </div>
+                        <div>
+                            <h4>CO</h4>
+                            <p>0.5 ppm</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="alerts">
+                <div class="section-title">
+                    <h2>Disaster Monitoring</h2>
+                </div>
+                <div class="alert-grid">
+                    <div class="alert-card green">
+                        <i class="fa-solid fa-water"></i>
+                        <h3>Flood</h3>
+                        <p>Normal</p>
+                    </div>
+                    <div class="alert-card orange">
+                        <i class="fa-solid fa-cloud-bolt"></i>
+                        <h3>Thunderstorm</h3>
+                        <p>Watch</p>
+                    </div>
+                    <div class="alert-card blue">
+                        <i class="fa-solid fa-hurricane"></i>
+                        <h3>Cyclone</h3>
+                        <p>No Threat</p>
+                    </div>
+                    <div class="alert-card red">
+                        <i class="fa-solid fa-temperature-full"></i>
+                        <h3>Heatwave</h3>
+                        <p>Low Risk</p>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-title">
+                    <h2>Agriculture Advisory</h2>
+                </div>
+                <div class="agri-grid">
+                    <div class="agri-card">
+                        <i class="fa-solid fa-seedling"></i>
+                        <h3>Crop Advice</h3>
+                        <p>Suitable for paddy cultivation.</p>
+                    </div>
+                    <div class="agri-card">
+                        <i class="fa-solid fa-droplet"></i>
+                        <h3>Irrigation</h3>
+                        <p>Light irrigation recommended.</p>
+                    </div>
+                    <div class="agri-card">
+                        <i class="fa-solid fa-wheat-awn"></i>
+                        <h3>Harvest</h3>
+                        <p>No weather risk expected.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="map">
+                <div class="section-title">
+                    <h2>Weather Map</h2>
+                </div>
+                <div class="map-container">
+                    <div id="weatherMap">Interactive Map Loading...</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer>
+        <h2>INDRA</h2>
+        <p>Intelligent Natural Disaster & Rainfall Analytics</p>
+        <p>Professional Weather Intelligence Dashboard</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

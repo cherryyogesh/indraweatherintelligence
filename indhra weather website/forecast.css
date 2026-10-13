@@ -1,0 +1,231 @@
+/* Core Palette Identity - Matches Dashboard perfectly */
+:root {
+    --bg-dark: #0b132b;
+    --bg-card: #1c2541;
+    --accent-blue: #00b4d8;
+    --text-primary: #ffffff;
+    --text-secondary: #6c757d;
+    --text-muted: #5bc0be;
+    --sidebar-width: 260px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar Copy-Matching Layout */
+.sidebar {
+    width: var(--sidebar-width);
+    background-color: #111a36;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 3rem;
+}
+
+.logo-icon {
+    font-size: 2rem;
+    color: var(--accent-blue);
+}
+
+.logo-text h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.logo-text span {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0.85rem 1rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.nav-item:hover, .nav-item.active {
+    color: var(--text-primary);
+    background: linear-gradient(135deg, rgba(0, 180, 216, 0.2), rgba(0, 180, 216, 0.05));
+    border-left: 4px solid var(--accent-blue);
+}
+
+/* Page Frame Structure */
+.main-content {
+    flex: 1;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    overflow-y: auto;
+}
+
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-title h1 { font-size: 2rem; font-weight: 600; }
+.header-title p { color: var(--text-secondary); font-size: 0.95rem; }
+
+.header-time {
+    text-align: right;
+    background: var(--bg-card);
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+}
+
+.header-time .date { color: var(--accent-blue); font-weight: 600; font-size: 0.9rem;}
+.header-time .time { font-size: 1.1rem; font-weight: bold; }
+
+/* Forecast Content Structures */
+.forecast-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    margin-bottom: 1.2rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Horizontal Scroll for Hourly Blocks */
+.hourly-scroll-container {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+}
+
+.hourly-scroll-container::-webkit-scrollbar {
+    height: 6px;
+}
+.hourly-scroll-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+.hourly-card {
+    background: var(--bg-card);
+    min-width: 110px;
+    padding: 1.5rem 1rem;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.hourly-card.active {
+    background: linear-gradient(135deg, #1c2541, rgba(0, 180, 216, 0.2));
+    border: 1px solid var(--accent-blue);
+}
+
+.hourly-card i {
+    font-size: 1.8rem;
+}
+
+.hour-time { color: var(--text-secondary); font-size: 0.85rem; }
+.hour-temp { font-size: 1.25rem; font-weight: 600; }
+.hour-pop { font-size: 0.75rem; color: var(--accent-blue); }
+
+/* Timeline List Rows styling */
+.timeline-container {
+    background: var(--bg-card);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-row {
+    display: grid;
+    grid-template-columns: 1.5fr 2fr 4fr;
+    align-items: center;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.timeline-row:last-child { border-bottom: none; }
+
+.day-info { display: flex; flex-direction: column; }
+.day-name { font-weight: 600; }
+.day-date { font-size: 0.8rem; color: var(--text-secondary); }
+
+.timeline-condition {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.timeline-condition i { font-size: 1.2rem; width: 24px; }
+
+/* Visual Temperature Spread Metric Range Bars */
+.timeline-bar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    justify-self: stretch;
+}
+
+.temp-bar {
+    flex: 1;
+    height: 6px;
+    background: #0b132b;
+    border-radius: 4px;
+    position: relative;
+}
+
+.bar-fill {
+    position: absolute;
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent-blue), var(--text-muted));
+}
+
+.bar-fill.storm-fill { background: linear-gradient(90deg, #9d4edd, var(--accent-blue)); }
+.bar-fill.hot-fill { background: linear-gradient(90deg, #ffb703, #ff4d6d); }
+
+.temp-low { color: var(--text-secondary); font-size: 0.9rem; min-width: 25px; }
+.temp-high { font-weight: 600; font-size: 0.9rem; min-width: 25px; text-align: right; }
+
+/* Dynamic Helper Icon Palettes */
+.clear-sun { color: #ffb703; }
+.rain-icon { color: var(--accent-blue); }
+.storm-icon { color: #9d4edd; }

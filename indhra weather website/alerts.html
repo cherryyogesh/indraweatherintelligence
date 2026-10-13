@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Weather Alerts</title>
+    <link rel="stylesheet" href="alerts.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <i class="fa-solid fa-cloud-showers-water logo-icon"></i>
+                <div>
+                    <h2>INDRA</h2>
+                    <p>Weather Dashboard</p>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="dashboard.html"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html"><i class="fa-solid fa-cloud"></i> Forecast</a>
+                <a href="analytics.html"><i class="fa-solid fa-chart-simple"></i> Analytics</a>
+                <a href="alerts.html" class="active"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="settings.html"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="footer-credit">
+                <p>&copy; 2026 INDRA Meteorology</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-title">
+                    <h1>Weather Alerts</h1>
+                    <p>Real-time advisories and critical updates for Visakhapatnam</p>
+                </div>
+                <div class="header-time">
+                    <p id="current-date">Friday, Jul 10, 2026</p>
+                    <h2 id="current-time">02:36 PM</h2>
+                </div>
+            </header>
+
+            <!-- Quick Stats Summary Cards -->
+            <section class="stats-grid">
+                <div class="stat-card critical">
+                    <div class="stat-info">
+                        <span class="stat-label">Critical Alerts</span>
+                        <h2 class="stat-value" id="count-critical">1</h2>
+                    </div>
+                    <i class="fa-solid fa-circle-radiation stat-icon"></i>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-info">
+                        <span class="stat-label">Active Warnings</span>
+                        <h2 class="stat-value" id="count-warning">2</h2>
+                    </div>
+                    <i class="fa-solid fa-triangle-exclamation stat-icon"></i>
+                </div>
+                <div class="stat-card advisory">
+                    <div class="stat-info">
+                        <span class="stat-label">Advisories</span>
+                        <h2 class="stat-value" id="count-advisory">1</h2>
+                    </div>
+                    <i class="fa-solid fa-circle-info stat-icon"></i>
+                </div>
+            </section>
+
+            <!-- Alerts Management Section -->
+            <section class="alerts-section">
+                <div class="section-header">
+                    <h3>Active & Recent Bulletins</h3>
+                    <div class="filter-controls">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="critical">Critical</button>
+                        <button class="filter-btn" data-filter="warning">Warning</button>
+                        <button class="filter-btn" data-filter="advisory">Advisory</button>
+                    </div>
+                </div>
+
+                <div class="alerts-table-container">
+                    <table class="alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Event / Type</th>
+                                <th>Target Area</th>
+                                <th>Issued Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alerts-tbody">
+                            <!-- Populated via Javascript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="alerts.js"></script>
+</body>
+</html>
