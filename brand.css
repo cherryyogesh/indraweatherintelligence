@@ -1,0 +1,1467 @@
+/* ==========================================================================
+   INDRA Weather Intelligence — Shared Brand & Design System (brand.css)
+   Conflict-free stylesheet designed to load alongside page CSS, Chart.js,
+   Leaflet, and Tailwind without selector or reset collisions.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+
+/* --------------------------------------------------------------------------
+   1. Design Tokens — Dark & Light Modes
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="dark"],
+html.dark,
+body.dark {
+    --indra-font-sans: 'Plus Jakarta Sans', 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --indra-font-display: 'Plus Jakarta Sans', 'Poppins', 'Inter', sans-serif;
+    --indra-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+    /* Surfaces */
+    --indra-bg-app: #07111f;
+    --indra-bg-gradient: radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.16), transparent 42%),
+                         radial-gradient(circle at 88% 90%, rgba(99, 102, 241, 0.16), transparent 44%),
+                         linear-gradient(145deg, #060f1d 0%, #0b192e 55%, #0e223d 100%);
+    --indra-bg-sidebar: rgba(10, 20, 38, 0.92);
+    --indra-bg-topbar: rgba(12, 24, 45, 0.78);
+    --indra-bg-card: rgba(16, 30, 54, 0.78);
+    --indra-bg-card-elevated: rgba(22, 40, 70, 0.9);
+    --indra-bg-card-hover: rgba(28, 49, 84, 0.92);
+    --indra-bg-input: rgba(15, 28, 50, 0.85);
+    --indra-bg-pill: rgba(148, 163, 184, 0.1);
+    --indra-bg-dropdown: #0f203a;
+
+    /* Borders */
+    --indra-border: rgba(148, 163, 184, 0.14);
+    --indra-border-strong: rgba(148, 163, 184, 0.26);
+    --indra-border-accent: rgba(56, 189, 248, 0.42);
+
+    /* Typography */
+    --indra-text: #f8fafc;
+    --indra-text-secondary: #cbd5e1;
+    --indra-text-muted: #8fa3bf;
+
+    /* Brand & Accent */
+    --indra-accent: #38bdf8;
+    --indra-accent-strong: #0ea5e9;
+    --indra-accent-indigo: #6366f1;
+    --indra-accent-soft: rgba(56, 189, 248, 0.15);
+    --indra-accent-gradient: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+
+    /* Semantic Status */
+    --indra-success: #22c55e;
+    --indra-success-soft: rgba(34, 197, 94, 0.15);
+    --indra-success-border: rgba(34, 197, 94, 0.35);
+
+    --indra-warning: #f59e0b;
+    --indra-warning-soft: rgba(245, 158, 11, 0.15);
+    --indra-warning-border: rgba(245, 158, 11, 0.38);
+
+    --indra-danger: #ef4444;
+    --indra-danger-soft: rgba(239, 68, 68, 0.16);
+    --indra-danger-border: rgba(239, 68, 68, 0.4);
+
+    --indra-info: #38bdf8;
+    --indra-info-soft: rgba(56, 189, 248, 0.15);
+    --indra-info-border: rgba(56, 189, 248, 0.35);
+
+    /* Elevation & Radii */
+    --indra-blur: 14px;
+    --indra-shadow-sm: 0 4px 12px rgba(2, 6, 23, 0.25);
+    --indra-shadow-card: 0 12px 32px rgba(2, 6, 23, 0.34);
+    --indra-shadow-lg: 0 22px 54px rgba(2, 6, 23, 0.55);
+    --indra-glow-accent: 0 8px 24px rgba(14, 165, 233, 0.28);
+
+    --indra-radius-sm: 10px;
+    --indra-radius-md: 14px;
+    --indra-radius-lg: 20px;
+    --indra-radius-pill: 9999px;
+
+    /* Layout & Motion */
+    --indra-sidebar-width: 268px;
+    --indra-topbar-height: 72px;
+    --indra-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Skeleton Shimmer */
+    --indra-skeleton-base: rgba(148, 163, 184, 0.12);
+    --indra-skeleton-highlight: rgba(148, 163, 184, 0.24);
+}
+
+[data-theme="light"],
+html.light,
+body.light {
+    /* Surfaces */
+    --indra-bg-app: #eff5fb;
+    --indra-bg-gradient: radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.12), transparent 42%),
+                         radial-gradient(circle at 88% 90%, rgba(37, 99, 235, 0.08), transparent 44%),
+                         linear-gradient(145deg, #f3f8fe 0%, #eaf2fb 55%, #e2eefb 100%);
+    --indra-bg-sidebar: rgba(255, 255, 255, 0.94);
+    --indra-bg-topbar: rgba(255, 255, 255, 0.86);
+    --indra-bg-card: rgba(255, 255, 255, 0.88);
+    --indra-bg-card-elevated: #ffffff;
+    --indra-bg-card-hover: #ffffff;
+    --indra-bg-input: #f8fafc;
+    --indra-bg-pill: rgba(15, 23, 42, 0.05);
+    --indra-bg-dropdown: #ffffff;
+
+    /* Borders */
+    --indra-border: rgba(15, 23, 42, 0.09);
+    --indra-border-strong: rgba(15, 23, 42, 0.18);
+    --indra-border-accent: rgba(2, 132, 199, 0.36);
+
+    /* Typography */
+    --indra-text: #0f172a;
+    --indra-text-secondary: #334155;
+    --indra-text-muted: #64748b;
+
+    /* Brand & Accent */
+    --indra-accent: #0284c7;
+    --indra-accent-strong: #0369a1;
+    --indra-accent-indigo: #4f46e5;
+    --indra-accent-soft: rgba(2, 132, 199, 0.11);
+    --indra-accent-gradient: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+
+    /* Semantic Status */
+    --indra-success: #16a34a;
+    --indra-success-soft: rgba(22, 163, 74, 0.11);
+    --indra-success-border: rgba(22, 163, 74, 0.28);
+
+    --indra-warning: #d97706;
+    --indra-warning-soft: rgba(217, 119, 6, 0.12);
+    --indra-warning-border: rgba(217, 119, 6, 0.3);
+
+    --indra-danger: #dc2626;
+    --indra-danger-soft: rgba(220, 38, 38, 0.11);
+    --indra-danger-border: rgba(220, 38, 38, 0.3);
+
+    --indra-info: #0284c7;
+    --indra-info-soft: rgba(2, 132, 199, 0.11);
+    --indra-info-border: rgba(2, 132, 199, 0.28);
+
+    /* Elevation */
+    --indra-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --indra-shadow-card: 0 10px 28px rgba(15, 23, 42, 0.07);
+    --indra-shadow-lg: 0 20px 46px rgba(15, 23, 42, 0.14);
+    --indra-glow-accent: 0 8px 20px rgba(2, 132, 199, 0.22);
+
+    /* Skeleton Shimmer */
+    --indra-skeleton-base: rgba(15, 23, 42, 0.07);
+    --indra-skeleton-highlight: rgba(15, 23, 42, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   2. Base Typography & Safe Globals (No * reset to protect FA & Tailwind)
+   -------------------------------------------------------------------------- */
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--indra-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.indra-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.indra-mono {
+    font-family: var(--indra-font-mono);
+}
+
+/* Accessible keyboard focus indicator */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--indra-accent);
+    outline-offset: 2px;
+}
+
+/* Refined scrollbars */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--indra-border-strong);
+    border-radius: var(--indra-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--indra-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   3. Brand Logo Mark & Wordmark (.indra-brand / .indra-logo-img)
+   -------------------------------------------------------------------------- */
+.indra-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+}
+
+.indra-brand--stacked {
+    flex-direction: column;
+    text-align: center;
+    gap: 14px;
+}
+
+.indra-logo-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: block;
+    flex-shrink: 0;
+    object-fit: contain;
+    box-shadow: var(--indra-glow-accent);
+    transition: transform var(--indra-transition), box-shadow var(--indra-transition);
+}
+
+.indra-brand:hover .indra-logo-img {
+    transform: translateY(-1px) scale(1.03);
+}
+
+.indra-logo-img--xs {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    box-shadow: var(--indra-shadow-sm);
+}
+
+.indra-logo-img--sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+}
+
+.indra-logo-img--md {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+}
+
+.indra-logo-img--lg {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    box-shadow: 0 14px 34px rgba(14, 165, 233, 0.34);
+}
+
+.indra-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.indra-brand-title {
+    font-family: var(--indra-font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+    color: var(--indra-text);
+    margin: 0;
+}
+
+.indra-brand-subtitle {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--indra-text-muted);
+    line-height: 1.25;
+    margin-top: 2px;
+    white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. Unified Sidebar & Topbar Shell (.indra-sidebar / .indra-topbar)
+   -------------------------------------------------------------------------- */
+.indra-sidebar {
+    width: var(--indra-sidebar-width);
+    flex-shrink: 0;
+    background: var(--indra-bg-sidebar);
+    backdrop-filter: blur(var(--indra-blur));
+    -webkit-backdrop-filter: blur(var(--indra-blur));
+    border-right: 1px solid var(--indra-border);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 60;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color var(--indra-transition),
+                border-color var(--indra-transition);
+}
+
+.indra-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px 20px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--indra-border);
+}
+
+.indra-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.indra-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--indra-text-muted);
+    font-size: 0.92rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: background-color var(--indra-transition),
+                color var(--indra-transition),
+                transform var(--indra-transition),
+                border-color var(--indra-transition);
+}
+
+.indra-nav-link i {
+    width: 18px;
+    text-align: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.indra-nav-link:hover {
+    background: var(--indra-accent-soft);
+    color: var(--indra-text);
+    transform: translateX(3px);
+}
+
+.indra-nav-link.active,
+.indra-nav-link[aria-current="page"] {
+    background: var(--indra-accent-gradient);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: var(--indra-glow-accent);
+}
+
+.indra-sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--indra-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--indra-text-muted);
+}
+
+.indra-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    min-height: var(--indra-topbar-height);
+    padding: 14px 20px;
+    margin-bottom: 22px;
+    background: var(--indra-bg-topbar);
+    backdrop-filter: blur(var(--indra-blur));
+    -webkit-backdrop-filter: blur(var(--indra-blur));
+    border: 1px solid var(--indra-border);
+    border-radius: var(--indra-radius-lg);
+    box-shadow: var(--indra-shadow-sm);
+}
+
+.indra-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.indra-topbar-title h1 {
+    font-family: var(--indra-font-display);
+    font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+    font-weight: 700;
+    color: var(--indra-text);
+    line-height: 1.2;
+    margin: 0;
+}
+
+.indra-topbar-title p {
+    font-size: 0.84rem;
+    color: var(--indra-text-muted);
+    margin: 2px 0 0;
+}
+
+.indra-topbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.indra-clock {
+    text-align: right;
+    padding-left: 12px;
+    border-left: 1px solid var(--indra-border);
+    font-variant-numeric: tabular-nums;
+}
+
+.indra-clock-date {
+    font-size: 0.74rem;
+    color: var(--indra-text-muted);
+    font-weight: 500;
+}
+
+.indra-clock-time {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--indra-text);
+    line-height: 1.15;
+}
+
+/* Harmonized Navigation Drawer Triggers & Backdrop (Shared across all 8 pages) */
+.sidebar-backdrop {
+    z-index: 1050;
+}
+
+.hamburger-btn,
+.mobile-menu-btn,
+.sidebar-close-btn {
+    border-radius: 11px;
+    border: 1px solid var(--indra-border);
+    background: var(--indra-bg-card-elevated);
+    color: var(--indra-text);
+    transition: background-color var(--indra-transition),
+                border-color var(--indra-transition),
+                color var(--indra-transition),
+                transform var(--indra-transition);
+}
+
+.hamburger-btn:hover,
+.mobile-menu-btn:hover,
+.sidebar-close-btn:hover {
+    border-color: var(--indra-border-accent);
+    background: var(--indra-accent-soft);
+    color: var(--indra-accent);
+}
+
+/* --------------------------------------------------------------------------
+   5. Elevated Glass & Card Surfaces
+   -------------------------------------------------------------------------- */
+.indra-card {
+    background: var(--indra-bg-card);
+    backdrop-filter: blur(var(--indra-blur));
+    -webkit-backdrop-filter: blur(var(--indra-blur));
+    border: 1px solid var(--indra-border);
+    border-radius: var(--indra-radius-lg);
+    box-shadow: var(--indra-shadow-card);
+    padding: 20px 22px;
+    transition: border-color var(--indra-transition),
+                background-color var(--indra-transition),
+                transform var(--indra-transition),
+                box-shadow var(--indra-transition);
+}
+
+.indra-card--elevated {
+    background: var(--indra-bg-card-elevated);
+    border-color: var(--indra-border-strong);
+}
+
+.indra-card--glass {
+    background: linear-gradient(145deg, var(--indra-bg-card-elevated), var(--indra-bg-card));
+    border: 1px solid var(--indra-border-strong);
+}
+
+.indra-card--interactive:hover {
+    background: var(--indra-bg-card-hover);
+    border-color: var(--indra-border-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--indra-shadow-lg);
+}
+
+.indra-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.indra-card-title {
+    font-family: var(--indra-font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--indra-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.indra-card-subtitle {
+    font-size: 0.82rem;
+    color: var(--indra-text-muted);
+    margin: 0;
+}
+
+.indra-divider {
+    height: 1px;
+    width: 100%;
+    background: var(--indra-border);
+    border: 0;
+    margin: 14px 0;
+}
+
+/* --------------------------------------------------------------------------
+   6. Status Badges & Telemetry Pills
+   -------------------------------------------------------------------------- */
+.indra-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: var(--indra-radius-pill);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    border: 1px solid transparent;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.indra-badge--normal,
+.indra-badge--info {
+    background: var(--indra-info-soft);
+    color: var(--indra-info);
+    border-color: var(--indra-info-border);
+}
+
+.indra-badge--success,
+.indra-badge--advisory {
+    background: var(--indra-success-soft);
+    color: var(--indra-success);
+    border-color: var(--indra-success-border);
+}
+
+.indra-badge--warning {
+    background: var(--indra-warning-soft);
+    color: var(--indra-warning);
+    border-color: var(--indra-warning-border);
+}
+
+.indra-badge--danger,
+.indra-badge--critical {
+    background: var(--indra-danger-soft);
+    color: var(--indra-danger);
+    border-color: var(--indra-danger-border);
+}
+
+.indra-badge--neutral {
+    background: var(--indra-bg-pill);
+    color: var(--indra-text-secondary);
+    border-color: var(--indra-border);
+}
+
+.indra-badge--live::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 0 currentColor;
+    animation: indra-pulse-dot 2s infinite;
+}
+
+.indra-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    border-radius: var(--indra-radius-pill);
+    background: var(--indra-bg-pill);
+    border: 1px solid var(--indra-border);
+    color: var(--indra-text-secondary);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color var(--indra-transition),
+                background-color var(--indra-transition),
+                color var(--indra-transition);
+}
+
+.indra-pill:hover {
+    border-color: var(--indra-border-accent);
+    background: var(--indra-accent-soft);
+    color: var(--indra-text);
+}
+
+/* --------------------------------------------------------------------------
+   7. Buttons & Segmented Controls
+   -------------------------------------------------------------------------- */
+.indra-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--indra-border);
+    background: var(--indra-bg-card-elevated);
+    color: var(--indra-text);
+    font-family: var(--indra-font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--indra-transition),
+                border-color var(--indra-transition),
+                color var(--indra-transition),
+                transform var(--indra-transition),
+                box-shadow var(--indra-transition);
+}
+
+.indra-btn:hover:not(:disabled) {
+    border-color: var(--indra-border-accent);
+    background: var(--indra-accent-soft);
+    transform: translateY(-1px);
+}
+
+.indra-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.indra-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.indra-btn--primary {
+    background: var(--indra-accent-gradient);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: var(--indra-glow-accent);
+}
+
+.indra-btn--primary:hover:not(:disabled) {
+    background: var(--indra-accent-gradient);
+    border-color: transparent;
+    filter: brightness(1.08);
+    color: #ffffff;
+}
+
+.indra-btn--secondary {
+    background: var(--indra-bg-pill);
+    border-color: var(--indra-border-strong);
+    color: var(--indra-text);
+}
+
+.indra-btn--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--indra-text-secondary);
+}
+
+.indra-btn--ghost:hover:not(:disabled) {
+    background: var(--indra-bg-pill);
+    border-color: var(--indra-border);
+    color: var(--indra-text);
+}
+
+.indra-btn--danger {
+    background: var(--indra-danger-soft);
+    border-color: var(--indra-danger-border);
+    color: var(--indra-danger);
+}
+
+.indra-btn--icon {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+}
+
+.indra-btn--sm {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+}
+
+.indra-btn--lg {
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 0.95rem;
+    border-radius: 14px;
+}
+
+.indra-segmented {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--indra-bg-pill);
+    border: 1px solid var(--indra-border);
+    gap: 2px;
+}
+
+.indra-segmented-btn {
+    border: 0;
+    background: transparent;
+    color: var(--indra-text-muted);
+    font-family: var(--indra-font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color var(--indra-transition),
+                color var(--indra-transition),
+                box-shadow var(--indra-transition);
+}
+
+.indra-segmented-btn:hover {
+    color: var(--indra-text);
+}
+
+.indra-segmented-btn.active,
+.indra-segmented-btn[aria-pressed="true"] {
+    background: var(--indra-accent-gradient);
+    color: #ffffff;
+    box-shadow: var(--indra-shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   8. Loading Skeleton Shimmer (.skeleton / .is-loading)
+   -------------------------------------------------------------------------- */
+@keyframes indra-skeleton-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes indra-pulse-dot {
+    0% {
+        box-shadow: 0 0 0 0 currentColor;
+        opacity: 1;
+    }
+    70% {
+        box-shadow: 0 0 0 6px transparent;
+        opacity: 0.75;
+    }
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+        opacity: 1;
+    }
+}
+
+.skeleton {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--indra-radius-sm);
+    background-color: var(--indra-skeleton-base);
+    background-image: linear-gradient(
+        105deg,
+        transparent 25%,
+        var(--indra-skeleton-highlight) 50%,
+        transparent 75%
+    );
+    background-size: 200% 100%;
+    animation: indra-skeleton-shimmer 1.45s ease-in-out infinite;
+    color: transparent !important;
+    user-select: none;
+    pointer-events: none;
+}
+
+.skeleton-text {
+    height: 0.9em;
+    width: 100%;
+    border-radius: 6px;
+}
+
+.skeleton-title {
+    height: 1.5em;
+    width: 58%;
+    border-radius: 8px;
+}
+
+.skeleton-pill {
+    height: 28px;
+    width: 96px;
+    border-radius: var(--indra-radius-pill);
+}
+
+.skeleton-circle {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+}
+
+.skeleton-card {
+    min-height: 120px;
+    border-radius: var(--indra-radius-lg);
+}
+
+.is-loading {
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+}
+
+.is-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: linear-gradient(
+        105deg,
+        transparent 25%,
+        var(--indra-skeleton-highlight) 50%,
+        transparent 75%
+    );
+    background-size: 200% 100%;
+    animation: indra-skeleton-shimmer 1.45s ease-in-out infinite;
+    z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton,
+    .is-loading::after,
+    .indra-badge--live::before {
+        animation: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   9. Consistent Responsive Drawer & Mobile Shell Rules
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+    .indra-sidebar,
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        height: 100dvh;
+        width: min(var(--indra-sidebar-width), 84vw);
+        z-index: 1100;
+        transform: translateX(-100%);
+        box-shadow: var(--indra-shadow-lg);
+    }
+
+    .indra-sidebar.open,
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .indra-topbar {
+        padding: 12px 14px;
+        border-radius: var(--indra-radius-md);
+    }
+
+    .indra-clock {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .indra-card {
+        padding: 16px;
+        border-radius: var(--indra-radius-md);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   10. 4D Moving Volumetric Clouds Sky (#indraSkyBackdrop / .indra-sky-backdrop)
+   -------------------------------------------------------------------------- */
+@keyframes indra-cloud-drift-far {
+    0% {
+        transform: translate3d(-12%, 0, -240px) scale(1.28);
+    }
+    50% {
+        transform: translate3d(8%, -1.5%, -210px) scale(1.3);
+    }
+    100% {
+        transform: translate3d(-12%, 0, -240px) scale(1.28);
+    }
+}
+
+@keyframes indra-cloud-drift-mid {
+    0% {
+        transform: translate3d(10%, 1%, -115px) scale(1.14);
+    }
+    50% {
+        transform: translate3d(-10%, -1%, -90px) scale(1.16);
+    }
+    100% {
+        transform: translate3d(10%, 1%, -115px) scale(1.14);
+    }
+}
+
+@keyframes indra-cloud-drift-near {
+    0% {
+        transform: translate3d(-8%, 0.5%, -25px) scale(1.04);
+    }
+    50% {
+        transform: translate3d(9%, -1.2%, -5px) scale(1.06);
+    }
+    100% {
+        transform: translate3d(-8%, 0.5%, -25px) scale(1.04);
+    }
+}
+
+@keyframes indra-sky-pulse {
+    0%, 100% {
+        opacity: 0.72;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.95;
+        transform: scale(1.06);
+    }
+}
+
+#indraSkyBackdrop,
+.indra-sky-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: var(--indra-bg-gradient);
+    transition: background 0.8s ease, opacity 0.4s ease;
+    --indra-puff-top: rgba(255, 255, 255, 0.24);
+    --indra-puff-mid: rgba(186, 230, 253, 0.14);
+    --indra-puff-edge: rgba(56, 189, 248, 0.04);
+    --indra-sky-glow-color: rgba(56, 189, 248, 0.22);
+}
+
+#indraSkyBackdrop::after,
+.indra-sky-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(6, 15, 29, 0.12) 0%,
+        rgba(6, 15, 29, 0.28) 100%
+    );
+    pointer-events: none;
+}
+
+[data-theme="light"] #indraSkyBackdrop::after,
+html.light #indraSkyBackdrop::after,
+body.light #indraSkyBackdrop::after,
+[data-theme="light"] .indra-sky-backdrop::after,
+html.light .indra-sky-backdrop::after,
+body.light .indra-sky-backdrop::after {
+    background: linear-gradient(
+        180deg,
+        rgba(241, 246, 251, 0.12) 0%,
+        rgba(226, 238, 251, 0.26) 100%
+    );
+}
+
+/* Sky Moods (Theme-aware so text stays legible in both dark and light mode) */
+.indra-sky--day {
+    background: radial-gradient(circle at 82% 14%, rgba(251, 191, 36, 0.24), transparent 36%),
+                radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.22), transparent 46%),
+                linear-gradient(150deg, #071932 0%, #0d2b4e 52%, #13416e 100%);
+    --indra-puff-top: rgba(255, 255, 255, 0.34);
+    --indra-puff-mid: rgba(224, 242, 254, 0.2);
+    --indra-sky-glow-color: rgba(253, 224, 71, 0.24);
+}
+
+[data-theme="light"] .indra-sky--day,
+html.light .indra-sky--day,
+body.light .indra-sky--day {
+    background: radial-gradient(circle at 84% 14%, rgba(253, 224, 71, 0.45), transparent 36%),
+                radial-gradient(circle at 18% 20%, rgba(125, 211, 252, 0.42), transparent 48%),
+                linear-gradient(155deg, #dff1ff 0%, #eaf5ff 55%, #d6ebff 100%);
+    --indra-puff-top: rgba(255, 255, 255, 0.88);
+    --indra-puff-mid: rgba(241, 245, 249, 0.62);
+    --indra-puff-edge: rgba(186, 230, 253, 0.18);
+}
+
+.indra-sky--night {
+    background: radial-gradient(circle at 80% 16%, rgba(129, 140, 248, 0.22), transparent 36%),
+                radial-gradient(circle at 16% 80%, rgba(14, 165, 233, 0.14), transparent 46%),
+                linear-gradient(155deg, #040914 0%, #081225 55%, #0d1d38 100%);
+    --indra-puff-top: rgba(191, 219, 254, 0.18);
+    --indra-puff-mid: rgba(99, 102, 241, 0.12);
+    --indra-sky-glow-color: rgba(129, 140, 248, 0.2);
+}
+
+[data-theme="light"] .indra-sky--night,
+html.light .indra-sky--night,
+body.light .indra-sky--night {
+    background: radial-gradient(circle at 80% 16%, rgba(99, 102, 241, 0.22), transparent 36%),
+                linear-gradient(155deg, #dbe6f7 0%, #e4edf9 55%, #cfdcf0 100%);
+    --indra-puff-top: rgba(255, 255, 255, 0.72);
+    --indra-puff-mid: rgba(203, 213, 225, 0.45);
+}
+
+.indra-sky--cloudy {
+    background: radial-gradient(circle at 50% 12%, rgba(148, 163, 184, 0.22), transparent 45%),
+                linear-gradient(155deg, #0a1628 0%, #16263f 55%, #1e3352 100%);
+    --indra-puff-top: rgba(226, 232, 240, 0.28);
+    --indra-puff-mid: rgba(148, 163, 184, 0.18);
+    --indra-sky-glow-color: rgba(148, 163, 184, 0.2);
+}
+
+[data-theme="light"] .indra-sky--cloudy,
+html.light .indra-sky--cloudy,
+body.light .indra-sky--cloudy {
+    background: linear-gradient(155deg, #e2e8f0 0%, #eef2f7 52%, #d8e2ee 100%);
+    --indra-puff-top: rgba(255, 255, 255, 0.85);
+    --indra-puff-mid: rgba(203, 213, 225, 0.56);
+}
+
+.indra-sky--rain {
+    background: radial-gradient(circle at 75% 18%, rgba(14, 165, 233, 0.2), transparent 40%),
+                linear-gradient(160deg, #061322 0%, #0d2238 55%, #14324f 100%);
+    --indra-puff-top: rgba(148, 163, 184, 0.24);
+    --indra-puff-mid: rgba(56, 189, 248, 0.14);
+    --indra-sky-glow-color: rgba(14, 165, 233, 0.22);
+}
+
+[data-theme="light"] .indra-sky--rain,
+html.light .indra-sky--rain,
+body.light .indra-sky--rain {
+    background: linear-gradient(160deg, #cfe0f2 0%, #dde9f5 55%, #c2d6ec 100%);
+    --indra-puff-top: rgba(248, 250, 252, 0.78);
+    --indra-puff-mid: rgba(148, 163, 184, 0.42);
+}
+
+.indra-sky--storm {
+    background: radial-gradient(circle at 70% 20%, rgba(99, 102, 241, 0.24), transparent 38%),
+                radial-gradient(circle at 24% 72%, rgba(245, 158, 11, 0.1), transparent 40%),
+                linear-gradient(160deg, #040914 0%, #0d162c 52%, #192442 100%);
+    --indra-puff-top: rgba(148, 163, 184, 0.22);
+    --indra-puff-mid: rgba(71, 85, 105, 0.2);
+    --indra-sky-glow-color: rgba(129, 140, 248, 0.26);
+}
+
+[data-theme="light"] .indra-sky--storm,
+html.light .indra-sky--storm,
+body.light .indra-sky--storm {
+    background: linear-gradient(160deg, #bccad9 0%, #cbd5e1 52%, #aebfd4 100%);
+    --indra-puff-top: rgba(241, 245, 249, 0.72);
+    --indra-puff-mid: rgba(100, 116, 139, 0.36);
+}
+
+.indra-sky-glow {
+    position: absolute;
+    top: -12%;
+    right: -6%;
+    width: clamp(280px, 38vw, 560px);
+    height: clamp(280px, 38vw, 560px);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--indra-sky-glow-color) 0%, transparent 70%);
+    filter: blur(28px);
+    animation: indra-sky-pulse 14s ease-in-out infinite;
+}
+
+.indra-cloud-stage {
+    position: absolute;
+    inset: 0;
+    perspective: 900px;
+    perspective-origin: 50% 42%;
+    transform-style: preserve-3d;
+    overflow: hidden;
+}
+
+.indra-cloud-plane {
+    position: absolute;
+    inset: -12% -16%;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.indra-cloud-plane--far {
+    opacity: 0.55;
+    animation: indra-cloud-drift-far 92s ease-in-out infinite;
+}
+
+.indra-cloud-plane--mid {
+    opacity: 0.72;
+    animation: indra-cloud-drift-mid 62s ease-in-out infinite;
+}
+
+.indra-cloud-plane--near {
+    opacity: 0.86;
+    animation: indra-cloud-drift-near 40s ease-in-out infinite;
+}
+
+.indra-cloud-puff {
+    position: absolute;
+    left: var(--puff-x, 15%);
+    top: var(--puff-y, 18%);
+    width: var(--puff-w, 340px);
+    height: var(--puff-h, 135px);
+    border-radius: 9999px;
+    background: radial-gradient(
+        ellipse at 48% 32%,
+        var(--indra-puff-top) 0%,
+        var(--indra-puff-mid) 52%,
+        var(--indra-puff-edge) 78%,
+        transparent 100%
+    );
+    filter: blur(18px);
+    opacity: var(--puff-opacity, 0.85);
+}
+
+.indra-cloud-puff::before,
+.indra-cloud-puff::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 45% 35%,
+        var(--indra-puff-top) 0%,
+        var(--indra-puff-mid) 56%,
+        transparent 100%
+    );
+}
+
+.indra-cloud-puff::before {
+    width: 58%;
+    height: 118%;
+    left: 14%;
+    top: -42%;
+}
+
+.indra-cloud-puff::after {
+    width: 46%;
+    height: 98%;
+    right: 16%;
+    top: -28%;
+}
+
+.indra-cloud-puff--1 { --puff-x: 6%;  --puff-y: 10%; --puff-w: 420px; --puff-h: 145px; }
+.indra-cloud-puff--2 { --puff-x: 56%; --puff-y: 16%; --puff-w: 480px; --puff-h: 160px; }
+.indra-cloud-puff--3 { --puff-x: 24%; --puff-y: 44%; --puff-w: 390px; --puff-h: 135px; }
+.indra-cloud-puff--4 { --puff-x: 72%; --puff-y: 52%; --puff-w: 430px; --puff-h: 150px; }
+.indra-cloud-puff--5 { --puff-x: -4%; --puff-y: 72%; --puff-w: 460px; --puff-h: 155px; }
+.indra-cloud-puff--6 { --puff-x: 42%; --puff-y: 78%; --puff-w: 500px; --puff-h: 165px; }
+
+#indraCloudCanvas,
+.indra-cloud-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+/* Keep page content cleanly layered above #indraSkyBackdrop without trapping fixed sidebars */
+body.indra-has-sky .main-content,
+body.indra-has-sky .content,
+body.indra-has-sky .hero-main,
+body.indra-has-sky .hero-header,
+body.indra-has-sky .hero-topbar,
+body.indra-has-sky .indra-main,
+body.indra-has-sky .indra-topbar {
+    position: relative;
+    z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   11. INDRA Smart Notification Toast (#indraToastStack / .indra-toast)
+   -------------------------------------------------------------------------- */
+@keyframes indra-toast-in {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+#indraToastStack,
+.indra-toast-stack {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: min(430px, calc(100vw - 28px));
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.indra-toast {
+    pointer-events: auto;
+    position: relative;
+    background: var(--indra-bg-card-elevated);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--indra-border-strong);
+    border-left: 4px solid var(--indra-toast-accent, var(--indra-accent));
+    border-radius: 18px;
+    box-shadow: var(--indra-shadow-lg);
+    padding: 15px 16px;
+    color: var(--indra-text);
+    animation: indra-toast-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.indra-toast.is-leaving {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.97);
+}
+
+.indra-toast--info {
+    --indra-toast-accent: var(--indra-info);
+}
+
+.indra-toast--rain {
+    --indra-toast-accent: #0ea5e9;
+}
+
+.indra-toast--warning {
+    --indra-toast-accent: var(--indra-warning);
+}
+
+.indra-toast--critical {
+    --indra-toast-accent: var(--indra-danger);
+}
+
+.indra-toast--safe,
+.indra-toast--success {
+    --indra-toast-accent: var(--indra-success);
+}
+
+.indra-toast-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.indra-toast-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    display: block;
+    box-shadow: var(--indra-glow-accent);
+}
+
+.indra-toast-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.indra-toast-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.indra-toast-brand {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--indra-text-muted);
+}
+
+.indra-toast-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--indra-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--indra-transition), color var(--indra-transition);
+}
+
+.indra-toast-close:hover {
+    background: var(--indra-bg-pill);
+    color: var(--indra-text);
+}
+
+.indra-toast-message {
+    margin: 7px 0 11px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--indra-text);
+}
+
+.indra-toast-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.indra-toast-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--indra-border);
+    background: var(--indra-bg-pill);
+    color: var(--indra-text-secondary);
+    font-family: var(--indra-font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--indra-transition),
+                border-color var(--indra-transition),
+                color var(--indra-transition);
+}
+
+.indra-toast-btn:hover {
+    border-color: var(--indra-border-accent);
+    background: var(--indra-accent-soft);
+    color: var(--indra-text);
+}
+
+.indra-toast-btn--primary {
+    background: var(--indra-accent-gradient);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.indra-toast-btn--primary:hover {
+    background: var(--indra-accent-gradient);
+    border-color: transparent;
+    filter: brightness(1.08);
+    color: #ffffff;
+}
+
+.indra-toast-btn--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--indra-text-muted);
+}
+
+@media (max-width: 640px) {
+    #indraToastStack,
+    .indra-toast-stack {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        bottom: auto;
+        width: auto;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   12. Google Weather-Style Volumetric SVG Icons (.indra-wx-svg)
+   -------------------------------------------------------------------------- */
+@keyframes indra-wx-float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.indra-wx-svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+.indra-wx-svg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    filter: drop-shadow(0 8px 18px rgba(14, 165, 233, 0.22));
+}
+
+.indra-wx-svg--sm {
+    width: 30px;
+    height: 30px;
+}
+
+.indra-wx-svg--md {
+    width: 44px;
+    height: 44px;
+}
+
+.indra-wx-svg--lg {
+    width: 68px;
+    height: 68px;
+}
+
+.indra-wx-svg--xl {
+    width: 92px;
+    height: 92px;
+}
+
+.indra-wx-svg--hero {
+    width: clamp(74px, 8.5vw, 108px);
+    height: clamp(74px, 8.5vw, 108px);
+}
+
+.indra-wx-svg--animated svg {
+    animation: indra-wx-float 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .indra-cloud-plane--far,
+    .indra-cloud-plane--mid,
+    .indra-cloud-plane--near,
+    .indra-sky-glow,
+    .indra-toast,
+    .indra-wx-svg--animated svg {
+        animation: none;
+    }
+}
+

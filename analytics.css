@@ -1,0 +1,361 @@
+/* INDRA Weather Analytics — Powered by brand.css Design Tokens (No Overflow Trap) */
+:root,
+html[data-theme="dark"],
+body.dark {
+    --bg-app: var(--indra-bg-app, #07111f);
+    --bg-sidebar: var(--indra-bg-sidebar, rgba(10, 20, 38, 0.92));
+    --bg-card: var(--indra-bg-card, rgba(16, 30, 54, 0.78));
+    --bg-card-elevated: var(--indra-bg-card-elevated, rgba(22, 40, 70, 0.9));
+    --bg-subtle: var(--indra-bg-pill, rgba(148, 163, 184, 0.1));
+    --bg-hover: var(--indra-accent-soft, rgba(56, 189, 248, 0.15));
+    --border-color: var(--indra-border, rgba(148, 163, 184, 0.14));
+    --accent: var(--indra-accent, #38bdf8);
+    --accent-soft: var(--indra-accent-soft, rgba(56, 189, 248, 0.15));
+    --text-primary: var(--indra-text, #f8fafc);
+    --text-secondary: var(--indra-text-secondary, #cbd5e1);
+    --text-muted: var(--indra-text-muted, #8fa3bf);
+    --shadow-card: var(--indra-shadow-card, 0 12px 32px rgba(2, 6, 23, 0.34));
+    --sidebar-width: var(--indra-sidebar-width, 268px);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--indra-bg-gradient, var(--bg-app));
+    background-color: var(--bg-app);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: var(--indra-font-sans, 'Inter', sans-serif);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* ============================================================================
+   Canonical Sidebar & Mobile Drawer
+   ============================================================================ */
+.sidebar-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 18px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.62);
+    backdrop-filter: blur(4px);
+    z-index: 1050;
+}
+
+.sidebar-backdrop.open {
+    display: block;
+}
+
+.sidebar-close-btn {
+    display: none;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.footer-copy {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+/* ============================================================================
+   Main Content & Header
+   ============================================================================ */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 1.5rem 2rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.main-header {
+    margin-bottom: 0;
+}
+
+.hamburger-btn {
+    display: none;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.city-badge {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.city-badge .fa-location-dot {
+    color: var(--accent);
+}
+
+.city-jump-icon {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+/* ============================================================================
+   Status Banner
+   ============================================================================ */
+.status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    padding: 0.85rem 1.15rem;
+    border-radius: var(--indra-radius-md, 14px);
+    background: var(--indra-warning-soft, rgba(245, 158, 11, 0.15));
+    border: 1px solid var(--indra-warning-border, rgba(245, 158, 11, 0.38));
+    color: var(--text-primary);
+    font-size: 0.86rem;
+}
+
+.status-banner.error {
+    background: var(--indra-danger-soft, rgba(239, 68, 68, 0.16));
+    border-color: var(--indra-danger-border, rgba(239, 68, 68, 0.4));
+}
+
+.status-banner-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* ============================================================================
+   Summary KPI Cards
+   ============================================================================ */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.kpi-card {
+    padding: 1.2rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.kpi-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.kpi-icon.temp { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
+.kpi-icon.wind { background: rgba(45, 212, 191, 0.16); color: #2dd4bf; }
+.kpi-icon.humid { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+.kpi-icon.rain { background: rgba(129, 140, 248, 0.16); color: #818cf8; }
+
+.kpi-value {
+    font-family: var(--indra-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.kpi-sub {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+/* ============================================================================
+   Charts Grid & Cards
+   ============================================================================ */
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.chart-card {
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.card-header h3 {
+    font-family: var(--indra-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.card-header p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+.chart-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 270px;
+}
+
+/* AQI Breakdown Card */
+.aqi-score-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    padding: 0.45rem 0.8rem;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+}
+
+.aqi-score-pill span {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.aqi-score-pill small {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.aqi-pollutants-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+}
+
+.pollutant-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 0.65rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pollutant-box span {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.pollutant-box strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.pollutant-box small {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
+.aqi-chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 165px;
+}
+
+/* ============================================================================
+   Responsive Breakpoints
+   ============================================================================ */
+@media (max-width: 1180px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar-close-btn,
+    .hamburger-btn {
+        display: inline-flex;
+    }
+
+    .main-content {
+        padding: 1.15rem 1rem 2rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    .aqi-pollutants-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .chart-canvas-wrap {
+        height: 230px;
+    }
+}

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Settings</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="settings.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body class="dark" data-theme="dark">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar indra-sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-top indra-sidebar-header">
+                <a href="index.html" class="indra-brand">
+                    <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                    <div class="indra-brand-text">
+                        <span class="indra-brand-title">INDRA</span>
+                        <span class="indra-brand-subtitle">Weather Intelligence</span>
+                    </div>
+                </a>
+                <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="nav-menu indra-nav">
+                <a href="index.html" class="indra-nav-link"><i class="fa-solid fa-cloud-sun"></i> Weather Home</a>
+                <a href="dashboard.html" class="indra-nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html" class="indra-nav-link"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                <a href="analytics.html" class="indra-nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                <a href="alerts.html" class="indra-nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html" class="indra-nav-link"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="search.html" class="indra-nav-link"><i class="fa-solid fa-magnifying-glass-location"></i> Search &amp; Cities</a>
+                <a href="settings.html" class="indra-nav-link active" aria-current="page"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer indra-sidebar-footer">
+                <div class="footer-credit">
+                    <p>&copy; <span id="footer-year"></span> INDRA Meteorology</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header indra-topbar">
+                <div class="header-left indra-topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title indra-topbar-title">
+                        <h1>Configuration Settings</h1>
+                        <p>Customize units, time format, theme, hazard alerts, and default city across INDRA</p>
+                    </div>
+                </div>
+
+                <div class="header-right indra-topbar-actions">
+                    <button type="button" class="theme-toggle-btn indra-btn indra-btn--sm" id="themeBtn" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
+                        <i class="fa-solid fa-sun" id="themeIcon"></i>
+                        <span id="themeLabel">Light Mode</span>
+                    </button>
+                    <div class="header-time indra-clock">
+                        <p class="indra-clock-date" id="current-date">--</p>
+                        <h2 class="indra-clock-time" id="current-time">--:--</h2>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Settings Panel Wrapper -->
+            <section class="settings-wrapper indra-card">
+                <form id="settings-form">
+
+                    <!-- Section: Units & Display -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-sliders"></i> Units &amp; Display</h3>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Temperature Unit</label>
+                                <p>Applies to current conditions, hourly curves, and 10-day forecasts.</p>
+                            </div>
+                            <div class="segmented-control indra-segmented" role="group" aria-label="Temperature unit">
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="tempUnit" data-value="C">&deg;C Celsius</button>
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="tempUnit" data-value="F">&deg;F Fahrenheit</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Wind Speed Unit</label>
+                                <p>Choose velocity units for wind speed, gusts, and hazard thresholds.</p>
+                            </div>
+                            <div class="segmented-control indra-segmented" role="group" aria-label="Wind speed unit">
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="windUnit" data-value="kmh">km/h</button>
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="windUnit" data-value="mph">mph</button>
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="windUnit" data-value="ms">m/s</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Time Format</label>
+                                <p>Controls live header clocks, hourly strips, and sunrise/sunset times.</p>
+                            </div>
+                            <div class="segmented-control indra-segmented" role="group" aria-label="Time format">
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="timeFormat" data-value="12h">12-Hour</button>
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="timeFormat" data-value="24h">24-Hour</button>
+                            </div>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Appearance Theme</label>
+                                <p>Switch immediately between INDRA Dark and Light themes.</p>
+                            </div>
+                            <div class="segmented-control indra-segmented" role="group" aria-label="Appearance theme">
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="theme" data-value="dark"><i class="fa-solid fa-moon"></i> Dark</button>
+                                <button type="button" class="seg-btn indra-segmented-btn" data-setting="theme" data-value="light"><i class="fa-solid fa-sun"></i> Light</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Hazard & Alert Preferences -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-bell"></i> Hazard &amp; Alert Controls</h3>
+
+                        <div class="setting-row toggle-row">
+                            <div class="setting-info">
+                                <label for="hazard-alerts-toggle">Weather Hazard Alerts</label>
+                                <p>Enable active monitoring banners for Flood, Thunderstorm, Heatwave, Cyclone, and AQI.</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="hazard-alerts-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Section: Default / Active City -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-location-dot"></i> Default &amp; Active City</h3>
+
+                        <div class="active-city-card">
+                            <div class="active-city-details">
+                                <span class="city-badge indra-badge indra-badge--info">Active City</span>
+                                <h4 id="active-city-name">Detecting location...</h4>
+                                <p id="active-city-meta">--</p>
+                            </div>
+                            <div class="active-city-actions">
+                                <button type="button" class="secondary-btn indra-btn indra-btn--sm" id="save-active-city-btn">
+                                    <i class="fa-regular fa-bookmark"></i>
+                                    <span>Save City</span>
+                                </button>
+                                <button type="button" class="secondary-btn indra-btn indra-btn--sm" id="detect-gps-btn">
+                                    <i class="fa-solid fa-location-crosshairs"></i>
+                                    <span>Use GPS</span>
+                                </button>
+                                <button type="button" class="secondary-btn indra-btn indra-btn--sm" id="reset-city-btn" title="Clear stored city and re-detect live location">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Re-detect</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="city-picker-row">
+                            <div class="city-search-wrap">
+                                <div class="search-input-box">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    <input type="text" id="settings-city-search" placeholder="Search for a city to set as active..." autocomplete="off" aria-label="Search city">
+                                </div>
+                                <div class="city-suggestions" id="settings-city-suggestions" role="listbox" hidden></div>
+                            </div>
+                        </div>
+
+                        <div class="saved-cities-block">
+                            <span class="saved-label">Saved Cities (click to activate)</span>
+                            <div class="saved-cities-list" id="saved-cities-list">
+                                <span class="saved-empty">No saved cities yet.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Storage & Reset -->
+                    <div class="settings-group">
+                        <h3><i class="fa-solid fa-database"></i> Cache &amp; Maintenance</h3>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Clear Weather &amp; Geocoding Cache</label>
+                                <p>Purges cached forecast, AQI, and city search payloads to force fresh API pulls.</p>
+                            </div>
+                            <button type="button" class="secondary-btn indra-btn indra-btn--sm" id="clear-cache-btn">
+                                <i class="fa-solid fa-broom"></i>
+                                <span>Clear Cache</span>
+                            </button>
+                        </div>
+
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <label>Reset Preferences to Defaults</label>
+                                <p>Restores &deg;C, km/h, 12-hour clock, Dark theme, and enabled hazard alerts.</p>
+                            </div>
+                            <button type="button" class="danger-btn indra-btn indra-btn--danger indra-btn--sm" id="reset-settings-btn">
+                                <i class="fa-solid fa-rotate"></i>
+                                <span>Reset Defaults</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Actions Bar -->
+                    <div class="settings-actions">
+                        <span class="status-msg" id="save-status" role="status"></span>
+                        <button type="submit" class="save-btn indra-btn indra-btn--primary">
+                            <i class="fa-solid fa-check"></i> Save Preferences
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="weather-api.js"></script>
+    <script src="settings.js"></script>
+</body>
+</html>

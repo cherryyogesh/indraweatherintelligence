@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Weather Analytics</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="analytics.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Canonical 8-Link Sidebar Navigation -->
+        <aside class="sidebar indra-sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-brand-row">
+                    <a href="index.html" class="indra-brand">
+                        <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                        <div class="indra-brand-text">
+                            <span class="indra-brand-title">INDRA</span>
+                            <span class="indra-brand-subtitle">Weather Intelligence</span>
+                        </div>
+                    </a>
+                    <button type="button" class="sidebar-close-btn" id="sidebarClose" aria-label="Close navigation menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <nav class="nav-menu indra-nav">
+                    <a href="index.html" class="nav-item indra-nav-link"><i class="fa-solid fa-cloud-sun"></i><span>Weather Home</span></a>
+                    <a href="dashboard.html" class="nav-item indra-nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+                    <a href="forecast.html" class="nav-item indra-nav-link"><i class="fa-solid fa-calendar-days"></i><span>Forecast</span></a>
+                    <a href="analytics.html" class="nav-item indra-nav-link active" aria-current="page"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></a>
+                    <a href="alerts.html" class="nav-item indra-nav-link"><i class="fa-solid fa-triangle-exclamation"></i><span>Alerts</span></a>
+                    <a href="map.html" class="nav-item indra-nav-link"><i class="fa-solid fa-map-location-dot"></i><span>Weather Map</span></a>
+                    <a href="search.html" class="nav-item indra-nav-link"><i class="fa-solid fa-magnifying-glass-location"></i><span>Search &amp; Cities</span></a>
+                    <a href="settings.html" class="nav-item indra-nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer indra-sidebar-footer">
+                <span class="indra-badge indra-badge--normal indra-badge--live">Real-Time Telemetry</span>
+                <span class="footer-copy">&copy; <span id="footerYear"></span> INDRA Meteorology</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area (no h-screen overflow trap) -->
+        <main class="main-content">
+            <!-- Header Toolbar -->
+            <header class="main-header indra-topbar">
+                <div class="header-left indra-topbar-left">
+                    <button type="button" class="hamburger-btn" id="sidebarToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title indra-topbar-title">
+                        <h1>Weather Analytics</h1>
+                        <p id="analyticsSubtitle">Detecting location...</p>
+                    </div>
+                </div>
+
+                <div class="header-controls indra-topbar-actions">
+                    <a href="search.html" class="city-badge indra-pill" id="activeCityBadge" title="Change active city in Search & Cities">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="activeCityName">Detecting location...</span>
+                        <i class="fa-solid fa-magnifying-glass city-jump-icon"></i>
+                    </a>
+
+                    <button type="button" class="icon-pill-btn indra-btn indra-btn--icon" id="detectLocationBtn" title="Use current GPS location" aria-label="Detect current location">
+                        <i class="fa-solid fa-crosshairs"></i>
+                    </button>
+
+                    <div class="unit-toggle indra-segmented" id="unitToggle" role="group" aria-label="Temperature Unit">
+                        <button type="button" class="unit-btn indra-segmented-btn active" id="unitBtnC" data-unit="C">°C</button>
+                        <button type="button" class="unit-btn indra-segmented-btn" id="unitBtnF" data-unit="F">°F</button>
+                    </div>
+
+                    <button type="button" class="theme-toggle-btn indra-btn indra-btn--sm" id="themeBtn" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                        <span id="themeLabel">Dark</span>
+                    </button>
+
+                    <div class="header-time indra-clock" id="live-clock">
+                        <div class="date indra-clock-date" id="clockDate">--</div>
+                        <div class="time indra-clock-time" id="clockTime">--:--</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Status / Offline / Error Banner -->
+            <div class="status-banner hidden" id="statusBanner" role="status" aria-live="polite">
+                <div class="status-banner-content">
+                    <i class="fa-solid fa-circle-info" id="statusBannerIcon"></i>
+                    <span id="statusBannerText"></span>
+                </div>
+                <div class="status-banner-actions">
+                    <a href="search.html" class="indra-btn indra-btn--sm indra-btn--secondary hidden" id="bannerSearchLink">
+                        <i class="fa-solid fa-magnifying-glass-location"></i> Pick City
+                    </a>
+                    <button type="button" class="indra-btn indra-btn--sm indra-btn--primary hidden" id="bannerGpsBtn">
+                        <i class="fa-solid fa-crosshairs"></i> Use GPS
+                    </button>
+                    <button type="button" class="retry-btn indra-btn indra-btn--sm" id="retryBtn">
+                        <i class="fa-solid fa-rotate-right"></i> Retry
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary KPI Cards -->
+            <section class="kpi-grid" id="kpiGrid" aria-label="Analytics Summary Metrics">
+                <article class="kpi-card indra-card is-loading">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Avg Temperature (48h)</span>
+                        <span class="kpi-icon temp"><i class="fa-solid fa-temperature-half"></i></span>
+                    </div>
+                    <div class="kpi-value indra-tabular" id="kpiAvgTemp">--</div>
+                    <div class="kpi-sub" id="kpiTempSub">--</div>
+                </article>
+
+                <article class="kpi-card indra-card is-loading">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Peak Wind &amp; Gusts</span>
+                        <span class="kpi-icon wind"><i class="fa-solid fa-wind"></i></span>
+                    </div>
+                    <div class="kpi-value indra-tabular" id="kpiMaxWind">--</div>
+                    <div class="kpi-sub" id="kpiWindSub">--</div>
+                </article>
+
+                <article class="kpi-card indra-card is-loading">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Humidity Range (48h)</span>
+                        <span class="kpi-icon humid"><i class="fa-solid fa-droplet"></i></span>
+                    </div>
+                    <div class="kpi-value indra-tabular" id="kpiHumidity">--</div>
+                    <div class="kpi-sub" id="kpiHumiditySub">--</div>
+                </article>
+
+                <article class="kpi-card indra-card is-loading">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Rainfall &amp; UV Peak</span>
+                        <span class="kpi-icon rain"><i class="fa-solid fa-cloud-showers-heavy"></i></span>
+                    </div>
+                    <div class="kpi-value indra-tabular" id="kpiRainfall">--</div>
+                    <div class="kpi-sub" id="kpiRainSub">--</div>
+                </article>
+            </section>
+
+            <!-- Charts Grid -->
+            <section class="charts-grid" aria-label="Weather Visualizations">
+                <!-- 1. Temperature Trend (48h Hourly & 10-Day High/Low/Feels-Like) -->
+                <article class="chart-card indra-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Temperature &amp; Feels-Like Trend</h3>
+                            <p id="tempChartDesc">48-hour temperature vs apparent temperature curve</p>
+                        </div>
+                        <div class="segmented-switch indra-segmented" role="group" aria-label="Temperature timeframe">
+                            <button type="button" class="seg-btn indra-segmented-btn active" id="tempMode48h" data-temp-mode="48h">48h Hourly</button>
+                            <button type="button" class="seg-btn indra-segmented-btn" id="tempMode10d" data-temp-mode="10d">10-Day High/Low</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="tempChart" aria-label="Temperature trend chart"></canvas>
+                    </div>
+                </article>
+
+                <!-- 2. Precipitation & Rain Probability -->
+                <article class="chart-card indra-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Precipitation &amp; Rain Probability</h3>
+                            <p id="precipChartDesc">Rainfall volume (mm) vs rain probability (%)</p>
+                        </div>
+                        <div class="segmented-switch indra-segmented" role="group" aria-label="Precipitation timeframe">
+                            <button type="button" class="seg-btn indra-segmented-btn active" id="precipMode48h" data-precip-mode="48h">48h Hourly</button>
+                            <button type="button" class="seg-btn indra-segmented-btn" id="precipMode10d" data-precip-mode="10d">10-Day Sum</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="precipChart" aria-label="Precipitation and rain probability chart"></canvas>
+                    </div>
+                </article>
+
+                <!-- 3. Wind Speed, Humidity & UV Metrics -->
+                <article class="chart-card indra-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Wind Speed, Humidity &amp; UV Metrics</h3>
+                            <p id="metricsChartDesc">48-hour wind profile, moisture saturation &amp; UV index</p>
+                        </div>
+                        <div class="segmented-switch indra-segmented" role="group" aria-label="Metrics focus">
+                            <button type="button" class="seg-btn indra-segmented-btn active" data-metrics-mode="all">All</button>
+                            <button type="button" class="seg-btn indra-segmented-btn" data-metrics-mode="wind">Wind</button>
+                            <button type="button" class="seg-btn indra-segmented-btn" data-metrics-mode="humidUv">Humidity &amp; UV</button>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="metricsChart" aria-label="Wind speed, humidity and UV chart"></canvas>
+                    </div>
+                </article>
+
+                <!-- 4. Air Quality (AQI) Breakdown Card -->
+                <article class="chart-card indra-card aqi-card" id="aqiBreakdownCard">
+                    <div class="card-header">
+                        <div>
+                            <h3>Air Quality (AQI) Breakdown</h3>
+                            <p id="aqiAdvice">--</p>
+                        </div>
+                        <div class="aqi-score-pill" id="aqiStatusBadge">
+                            <span class="indra-tabular" id="aqiScoreVal">--</span>
+                            <small id="aqiStatusLabel">US AQI</small>
+                        </div>
+                    </div>
+
+                    <div class="aqi-pollutants-grid" id="aqiPollutantsGrid">
+                        <div class="pollutant-box">
+                            <span>PM2.5</span>
+                            <strong class="indra-tabular" id="polPm25">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                        <div class="pollutant-box">
+                            <span>PM10</span>
+                            <strong class="indra-tabular" id="polPm10">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                        <div class="pollutant-box">
+                            <span>Ozone (O₃)</span>
+                            <strong class="indra-tabular" id="polO3">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                        <div class="pollutant-box">
+                            <span>CO</span>
+                            <strong class="indra-tabular" id="polCo">--</strong>
+                            <small>ppm</small>
+                        </div>
+                        <div class="pollutant-box">
+                            <span>NO₂</span>
+                            <strong class="indra-tabular" id="polNo2">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                        <div class="pollutant-box">
+                            <span>SO₂</span>
+                            <strong class="indra-tabular" id="polSo2">--</strong>
+                            <small>µg/m³</small>
+                        </div>
+                    </div>
+
+                    <div class="aqi-chart-wrap">
+                        <canvas id="aqiChart" aria-label="48-hour US AQI trend chart"></canvas>
+                    </div>
+                </article>
+            </section>
+        </main>
+    </div>
+
+    <script src="weather-api.js"></script>
+    <script src="analytics.js"></script>
+</body>
+</html>

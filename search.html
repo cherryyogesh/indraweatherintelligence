@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Search &amp; Cities</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="search.css">
+</head>
+<body class="dark" data-theme="dark">
+    <div class="container">
+        <!-- Mobile Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+        <!-- Canonical 8-Link Sidebar Navigation -->
+        <aside class="sidebar indra-sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div>
+                <div class="indra-sidebar-header">
+                    <a href="index.html" class="indra-brand">
+                        <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                        <div class="indra-brand-text">
+                            <span class="indra-brand-title">INDRA</span>
+                            <span class="indra-brand-subtitle">Weather Intelligence</span>
+                        </div>
+                    </a>
+                    <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <nav class="nav-menu indra-nav">
+                    <a href="index.html" class="indra-nav-link"><i class="fa-solid fa-cloud-sun"></i> Weather Home</a>
+                    <a href="dashboard.html" class="indra-nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+                    <a href="forecast.html" class="indra-nav-link"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                    <a href="analytics.html" class="indra-nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                    <a href="alerts.html" class="indra-nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                    <a href="map.html" class="indra-nav-link"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                    <a href="search.html" class="indra-nav-link active" aria-current="page"><i class="fa-solid fa-magnifying-glass-location"></i> Search &amp; Cities</a>
+                    <a href="settings.html" class="indra-nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer indra-sidebar-footer">
+                <div class="active-loc-chip" title="Active monitored city">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="sidebarCityName">Detecting location...</span>
+                </div>
+                <div class="footer-credit">
+                    <p>&copy; <span id="copyrightYear"></span> INDRA Meteorology</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="content-header indra-topbar">
+                <div class="header-left indra-topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title indra-topbar-title">
+                        <h1>Search &amp; Cities</h1>
+                        <p>Global Open-Meteo city lookup, live telemetry preview, and pinned locations</p>
+                    </div>
+                </div>
+
+                <div class="header-actions indra-topbar-actions">
+                    <button type="button" class="indra-btn indra-btn--sm" id="unitToggleBtn" title="Toggle temperature unit (°C / °F)">
+                        <span id="unitToggleLabel">°C</span>
+                    </button>
+                    <button type="button" class="indra-btn indra-btn--icon" id="themeBtn" title="Toggle Light/Dark Theme" aria-label="Toggle Light or Dark Theme">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    </button>
+                    <div class="header-time indra-clock">
+                        <div class="indra-clock-date" id="current-date">--</div>
+                        <div class="indra-clock-time" id="live-clock">--:--</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Search Bar & GPS Location Controls -->
+            <section class="search-header">
+                <div class="search-controls-row">
+                    <div class="search-autocomplete-wrap">
+                        <form id="search-form" class="search-box-wrapper">
+                            <i class="fa-solid fa-magnifying-glass search-bar-icon" aria-hidden="true"></i>
+                            <input type="text" id="search-input" placeholder="Search any city, town, or village worldwide..." autocomplete="off" aria-label="Search city">
+                            <button type="button" class="search-clear-btn hidden" id="searchClearBtn" aria-label="Clear search">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <button type="submit" class="indra-btn indra-btn--primary indra-btn--sm" id="searchSubmitBtn">Search</button>
+                        </form>
+                        <div class="search-dropdown hidden" id="searchDropdown" role="listbox"></div>
+                    </div>
+
+                    <button type="button" class="indra-btn gps-btn" id="btnUseMyLocation">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span>Use My Location</span>
+                    </button>
+                </div>
+
+                <div class="inline-feedback hidden" id="searchFeedback" role="status"></div>
+            </section>
+
+            <!-- Live Weather Preview Section -->
+            <section id="search-results" class="results-layout is-loading">
+                <!-- Preview Header & Actions -->
+                <div class="region-title-bar indra-card">
+                    <div class="region-identity">
+                        <div class="region-name-row">
+                            <h2 id="res-location-name">Detecting location...</h2>
+                            <span id="res-active-badge" class="indra-badge indra-badge--success hidden">
+                                <i class="fa-solid fa-circle-check"></i> Active City
+                            </span>
+                            <span id="res-stale-badge" class="indra-badge indra-badge--warning hidden">Cached</span>
+                        </div>
+                        <p id="res-region-meta" class="region-meta">--</p>
+                    </div>
+
+                    <div class="region-actions">
+                        <button type="button" class="indra-btn indra-btn--primary indra-btn--sm" id="btnSetActiveCity">
+                            <i class="fa-solid fa-check"></i> <span>Set as Active City</span>
+                        </button>
+                        <button type="button" class="indra-btn indra-btn--secondary indra-btn--sm" id="btnSaveCity">
+                            <i class="fa-regular fa-bookmark"></i> <span>Save City</span>
+                        </button>
+                        <div class="quick-jump-links">
+                            <a href="index.html" class="indra-pill jump-link" title="Open in Weather Home"><i class="fa-solid fa-cloud-sun"></i> Home</a>
+                            <a href="forecast.html" class="indra-pill jump-link" title="Open 10-Day Forecast"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                            <a href="map.html" class="indra-pill jump-link" title="Open Radar Map"><i class="fa-solid fa-map"></i> Map</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Content Grid -->
+                <div class="info-grid">
+                    <!-- Hero Current Weather Card -->
+                    <div class="info-card indra-card indra-card--glass hero-card">
+                        <div class="hero-main">
+                            <i class="fa-solid fa-cloud hero-icon" id="res-weather-icon" aria-hidden="true"></i>
+                            <div>
+                                <div class="hero-temp indra-tabular" id="res-temp">--°</div>
+                                <div class="hero-cond" id="res-condition">--</div>
+                            </div>
+                        </div>
+                        <div class="hero-sub-stats">
+                            <span><i class="fa-solid fa-temperature-half"></i> Feels like <strong id="res-feels-like">--</strong></span>
+                            <span><i class="fa-solid fa-arrow-up"></i> High <strong id="res-high">--</strong></span>
+                            <span><i class="fa-solid fa-arrow-down"></i> Low <strong id="res-low">--</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Telemetry Metrics Card -->
+                    <div class="info-card indra-card">
+                        <h3><i class="fa-solid fa-gauge-high"></i> Atmospheric Telemetry</h3>
+                        <div class="metrics-mini-grid">
+                            <div class="metric-item">
+                                <span class="metric-lbl">Humidity</span>
+                                <strong id="res-humidity" class="metric-val">--</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">Wind</span>
+                                <strong id="res-wind" class="metric-val">--</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">Pressure</span>
+                                <strong id="res-pressure" class="metric-val">--</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">Visibility</span>
+                                <strong id="res-visibility" class="metric-val">--</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">UV Index</span>
+                                <strong id="res-uv" class="metric-val">--</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">Precipitation</span>
+                                <strong id="res-rain-prob" class="metric-val">--</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">Sunrise</span>
+                                <strong id="res-sunrise" class="metric-val">--</strong>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">Sunset</span>
+                                <strong id="res-sunset" class="metric-val">--</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Air Quality & Active Hazard Alerts Card -->
+                    <div class="info-card indra-card">
+                        <h3><i class="fa-solid fa-lungs"></i> Air Quality &amp; Alerts</h3>
+                        <div class="aqi-summary-row">
+                            <div>
+                                <span class="stat-lbl">US AQI</span>
+                                <h2 id="res-aqi-value" class="indra-tabular">--</h2>
+                            </div>
+                            <span class="indra-badge indra-badge--neutral" id="res-aqi-badge">--</span>
+                        </div>
+                        <div class="aqi-pollutants">
+                            <span>PM2.5: <strong id="res-pm25">--</strong></span>
+                            <span>PM10: <strong id="res-pm10">--</strong></span>
+                            <span>O₃: <strong id="res-o3">--</strong></span>
+                        </div>
+                        <div id="res-alerts-container" class="alerts-list">
+                            <div class="alert-banner safe">Awaiting hazard analysis...</div>
+                        </div>
+                    </div>
+
+                    <!-- Mini 24-Hour Preview Strip -->
+                    <div class="info-card indra-card span-2">
+                        <h3><i class="fa-solid fa-clock"></i> Next 24 Hours Preview</h3>
+                        <div class="hourly-preview-strip" id="res-hourly-strip">
+                            <div class="skeleton skeleton-card" style="width:100%;min-height:92px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Leaflet Map Preview Card -->
+                    <div class="info-card indra-card map-card">
+                        <h3><i class="fa-solid fa-map-pin"></i> Location Map</h3>
+                        <div id="regional-map"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Saved Cities & Recent Searches Section -->
+            <section class="cities-management">
+                <div class="cities-block">
+                    <div class="block-header">
+                        <h2><i class="fa-solid fa-bookmark"></i> Saved Cities</h2>
+                        <span class="block-hint">Click any city to switch active location</span>
+                    </div>
+                    <div class="cities-grid" id="savedCitiesGrid"></div>
+                </div>
+
+                <div class="cities-block">
+                    <div class="block-header">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent Searches</h2>
+                        <button type="button" class="indra-btn indra-btn--ghost indra-btn--sm" id="btnClearRecent">Clear History</button>
+                    </div>
+                    <div class="cities-grid" id="recentCitiesGrid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="weather-api.js"></script>
+    <script src="search.js"></script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Weather Intelligence &amp; Atmospheric Radar</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark" data-theme="dark">
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Mobile Navigation Drawer (<900px) -->
+    <aside class="indra-sidebar mobile-drawer" id="appSidebar" aria-label="Mobile Navigation">
+        <div>
+            <div class="indra-sidebar-header">
+                <a href="index.html" class="indra-brand">
+                    <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                    <div class="indra-brand-text">
+                        <span class="indra-brand-title">INDRA</span>
+                        <span class="indra-brand-subtitle">Weather Intelligence</span>
+                    </div>
+                </a>
+                <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close navigation menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <nav class="indra-nav">
+                <a href="index.html" class="indra-nav-link active"><i class="fa-solid fa-cloud-sun"></i> Weather Home</a>
+                <a href="dashboard.html" class="indra-nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html" class="indra-nav-link"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                <a href="analytics.html" class="indra-nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                <a href="alerts.html" class="indra-nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html" class="indra-nav-link"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="search.html" class="indra-nav-link"><i class="fa-solid fa-magnifying-glass-location"></i> Search &amp; Cities</a>
+                <a href="settings.html" class="indra-nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+        </div>
+        <div class="indra-sidebar-footer">
+            <span>Live Open-Meteo &amp; RainViewer</span>
+            <span>&copy; <span class="js-year"></span> INDRA Meteorology</span>
+        </div>
+    </aside>
+
+    <div class="hero-page-shell">
+        <!-- Sleek Top Navigation Header -->
+        <header class="indra-topbar hero-topbar">
+            <div class="indra-topbar-left">
+                <button type="button" id="sidebarToggleBtn" class="hamburger-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="appSidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <a href="index.html" class="indra-brand">
+                    <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                    <div class="indra-brand-text">
+                        <span class="indra-brand-title">INDRA</span>
+                        <span class="indra-brand-subtitle">Weather Intelligence</span>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="hero-top-nav" aria-label="Primary Navigation">
+                <a href="index.html" class="hero-top-link active"><i class="fa-solid fa-cloud-sun"></i> Home</a>
+                <a href="dashboard.html" class="hero-top-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html" class="hero-top-link"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                <a href="analytics.html" class="hero-top-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                <a href="alerts.html" class="hero-top-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html" class="hero-top-link"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="search.html" class="hero-top-link"><i class="fa-solid fa-magnifying-glass-location"></i> Search &amp; Cities</a>
+                <a href="settings.html" class="hero-top-link"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+
+            <div class="indra-topbar-actions">
+                <button type="button" id="topbarGpsBtn" class="indra-btn indra-btn--sm" title="Detect my current location" aria-label="Use my location">
+                    <i class="fa-solid fa-location-crosshairs"></i>
+                    <span class="hide-xs">GPS</span>
+                </button>
+                <button type="button" id="briefingBtn" class="indra-btn indra-btn--sm" title="INDRA Weather Briefing" aria-label="Show INDRA Weather Briefing">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="hide-lg">Briefing</span>
+                </button>
+                <button type="button" id="unitToggleBtn" class="indra-btn indra-btn--sm indra-tabular" title="Switch temperature unit (°C / °F)">
+                    °C
+                </button>
+                <button type="button" id="themeBtn" class="indra-btn indra-btn--icon indra-btn--sm" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+                <div class="indra-clock">
+                    <div id="currentDate" class="indra-clock-date">--</div>
+                    <div id="currentTime" class="indra-clock-time">--:--</div>
+                </div>
+            </div>
+        </header>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <main class="hero-main">
+            <!-- Atmospheric Hero Section -->
+            <section class="hero-stage" aria-label="INDRA Atmospheric Overview">
+                <div class="hero-copy">
+                    <div class="hero-emblem-row">
+                        <img src="logo.svg" alt="INDRA Emblem" class="indra-logo-img indra-logo-img--lg" width="72" height="72">
+                        <div class="hero-badge-stack">
+                            <span id="heroTelemetryBadge" class="indra-badge indra-badge--live indra-badge--normal">LIVE REAL-TIME TELEMETRY</span>
+                            <span class="hero-engine-note">Zero-key Open-Meteo &bull; RainViewer Radar &bull; US AQI</span>
+                        </div>
+                    </div>
+
+                    <h1 class="hero-headline">
+                        Intelligent Weather &amp; Atmospheric Hazard Monitoring
+                    </h1>
+                    <p class="hero-subtitle">
+                        Real-time hyperlocal forecasts, 48-hour hourly telemetry curves, 10-day outlooks, air quality indices, and live precipitation radar built for rapid situational clarity.
+                    </p>
+
+                    <div class="hero-search-wrap">
+                        <div class="hero-search-box" role="search">
+                            <i class="fa-solid fa-magnifying-glass search-leading-icon" aria-hidden="true"></i>
+                            <input type="text" id="citySearchInput" placeholder="Search any city, town, or region..." autocomplete="off" aria-label="Search city">
+                            <button type="button" id="gpsLocationBtn" class="indra-btn indra-btn--ghost indra-btn--sm" title="Use My Location">
+                                <i class="fa-solid fa-location-crosshairs"></i>
+                                <span>Use My Location</span>
+                            </button>
+                            <button type="button" id="citySearchBtn" class="indra-btn indra-btn--primary indra-btn--sm">
+                                Search
+                            </button>
+                        </div>
+                        <div id="searchSuggestions" class="search-dropdown" role="listbox" aria-label="City suggestions" hidden></div>
+                    </div>
+
+                    <div class="hero-cta-row">
+                        <a href="dashboard.html" class="indra-btn indra-btn--primary indra-btn--lg">
+                            <i class="fa-solid fa-house"></i>
+                            Launch Weather Dashboard
+                        </a>
+                        <a href="map.html" class="indra-btn indra-btn--secondary indra-btn--lg">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                            Explore Live Radar
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Live Hero Weather Showcase Card -->
+                <article class="indra-card indra-card--glass hero-showcase-card" id="heroShowcaseCard" aria-label="Live Local Weather Showcase">
+                    <div class="showcase-header">
+                        <div class="showcase-loc">
+                            <span class="showcase-kicker"><i class="fa-solid fa-satellite-dish"></i> Active Station</span>
+                            <h2 id="heroCityName" class="showcase-city">Detecting location...</h2>
+                            <p id="heroRegion" class="showcase-region">--</p>
+                        </div>
+                        <div class="showcase-actions">
+                            <button type="button" id="saveCityBtn" class="indra-btn indra-btn--sm" title="Save active city" aria-pressed="false">
+                                <i class="fa-regular fa-star"></i>
+                                <span>Save</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="showcase-main">
+                        <div class="showcase-icon-box" id="heroConditionIconWrap">
+                            <i id="heroConditionIcon" data-weather="icon" class="fa-solid fa-cloud-sun hero-condition-icon" aria-hidden="true"></i>
+                        </div>
+                        <div class="showcase-temp-block">
+                            <div id="heroTemp" class="showcase-temp indra-tabular">--</div>
+                            <div id="heroDesc" class="showcase-desc">Syncing live telemetry...</div>
+                            <div id="heroLocalTime" class="showcase-time">Awaiting station update</div>
+                        </div>
+                        <div class="showcase-highlow indra-tabular">
+                            <div><span>Feels Like</span><strong id="heroFeelsLike">--</strong></div>
+                            <div><span>High / Low</span><strong id="heroHighLow">-- / --</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="showcase-metrics-grid indra-tabular">
+                        <div class="showcase-metric">
+                            <span>Humidity</span>
+                            <strong id="heroHumidity">--</strong>
+                        </div>
+                        <div class="showcase-metric">
+                            <span>Wind</span>
+                            <strong id="heroWind">--</strong>
+                        </div>
+                        <div class="showcase-metric">
+                            <span>UV Index</span>
+                            <strong id="heroUv">--</strong>
+                        </div>
+                    </div>
+
+                    <div class="showcase-badges-row">
+                        <span id="heroAqiPill" class="indra-badge indra-badge--neutral">US AQI: --</span>
+                        <span id="heroHazardBadge" class="indra-badge indra-badge--neutral">Hazards: Checking...</span>
+                    </div>
+
+                    <div class="showcase-sparkline-box">
+                        <div class="sparkline-header">
+                            <span>Next 12h Temperature Trend</span>
+                            <a href="forecast.html">48h Curve <i class="fa-solid fa-arrow-right"></i></a>
+                        </div>
+                        <div class="sparkline-canvas-wrap">
+                            <canvas id="heroSparkline"></canvas>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Live Intelligence Bento Grid -->
+            <section class="bento-section" aria-label="INDRA Intelligence Modules">
+                <div class="section-head">
+                    <div>
+                        <h2>Live Intelligence Workspace</h2>
+                        <p>Jump directly into any specialized meteorological module synced to your active location.</p>
+                    </div>
+                </div>
+
+                <div class="bento-grid">
+                    <a href="dashboard.html" class="indra-card indra-card--interactive bento-card">
+                        <div class="bento-icon icon-sky"><i class="fa-solid fa-house"></i></div>
+                        <h3>Operational Dashboard</h3>
+                        <p id="bentoDashboardText">Live telemetry cockpit, hourly tabs, 10-day accordion &amp; highlights.</p>
+                        <span class="bento-cta">Open Dashboard <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+
+                    <a href="forecast.html" class="indra-card indra-card--interactive bento-card">
+                        <div class="bento-icon icon-indigo"><i class="fa-solid fa-calendar-days"></i></div>
+                        <h3>Extended Forecast</h3>
+                        <p id="bentoForecastText">48-hour interactive curve &amp; 10-day range breakdown.</p>
+                        <span class="bento-cta">View Forecast <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+
+                    <a href="analytics.html" class="indra-card indra-card--interactive bento-card">
+                        <div class="bento-icon icon-amber"><i class="fa-solid fa-chart-line"></i></div>
+                        <h3>Weather Analytics</h3>
+                        <p id="bentoAnalyticsText">Thermal spreads, precipitation totals, wind gusts &amp; AQI trends.</p>
+                        <span class="bento-cta">Inspect Charts <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+
+                    <a href="alerts.html" class="indra-card indra-card--interactive bento-card">
+                        <div class="bento-icon icon-rose"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <h3>Hazard &amp; Disaster Alerts</h3>
+                        <p id="bentoAlertsText">Real-time flood, storm, heatwave, wind &amp; AQI monitoring.</p>
+                        <span class="bento-cta">Alert Center <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+
+                    <a href="map.html" class="indra-card indra-card--interactive bento-card">
+                        <div class="bento-icon icon-emerald"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <h3>Live Precipitation Radar</h3>
+                        <p id="bentoMapText">Animated RainViewer radar frames &amp; nearby station markers.</p>
+                        <span class="bento-cta">Open Weather Map <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+
+                    <a href="search.html" class="indra-card indra-card--interactive bento-card">
+                        <div class="bento-icon icon-cyan"><i class="fa-solid fa-magnifying-glass-location"></i></div>
+                        <h3>Search &amp; Saved Cities</h3>
+                        <p id="bentoSavedText">Manage saved locations and compare regional weather.</p>
+                        <span class="bento-cta">Manage Cities <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+
+                    <a href="settings.html" class="indra-card indra-card--interactive bento-card">
+                        <div class="bento-icon icon-slate"><i class="fa-solid fa-gear"></i></div>
+                        <h3>Units &amp; Preferences</h3>
+                        <p id="bentoSettingsText">Configure °C/°F, wind units, 12h/24h clock &amp; theme.</p>
+                        <span class="bento-cta">Open Settings <i class="fa-solid fa-arrow-right"></i></span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Live 7-Day Outlook Strip & Mini Radar Preview -->
+            <section class="preview-split" aria-label="7-Day Outlook and Live Radar Preview">
+                <div class="indra-card preview-outlook-card">
+                    <div class="indra-card-header">
+                        <div>
+                            <h2 class="indra-card-title"><i class="fa-solid fa-calendar-week"></i> Live 7-Day Outlook</h2>
+                            <p class="indra-card-subtitle" id="outlookSubtitle">Awaiting live forecast...</p>
+                        </div>
+                        <a href="forecast.html" class="indra-pill">10-Day View <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div id="heroSevenDayStrip" class="seven-day-strip">
+                        <div class="skeleton skeleton-card"></div>
+                    </div>
+                </div>
+
+                <div class="indra-card preview-map-card">
+                    <div class="indra-card-header">
+                        <div>
+                            <h2 class="indra-card-title"><i class="fa-solid fa-radar"></i> Live Radar Preview</h2>
+                            <p class="indra-card-subtitle" id="miniMapRadarStatus">Awaiting coordinates...</p>
+                        </div>
+                        <a href="map.html" class="indra-pill">Full Map <i class="fa-solid fa-up-right-from-square"></i></a>
+                    </div>
+                    <div id="weatherMap" class="hero-mini-map" aria-label="Live precipitation radar map"></div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="hero-footer">
+            <div class="footer-brand">
+                <img src="logo.svg" alt="INDRA" class="indra-logo-img indra-logo-img--xs" width="24" height="24">
+                <strong>INDRA Weather Intelligence</strong>
+            </div>
+            <p>Powered by Open-Meteo Forecast &amp; Air Quality APIs, BigDataCloud Geocoding &amp; RainViewer Radar</p>
+            <p>&copy; <span class="js-year"></span> INDRA Meteorology. Real-time zero-key telemetry.</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="weather-api.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

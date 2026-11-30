@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Weather Alerts &amp; Hazards</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="alerts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body class="dark" data-theme="dark">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar indra-sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-top indra-sidebar-header">
+                <a href="index.html" class="indra-brand">
+                    <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                    <div class="indra-brand-text">
+                        <span class="indra-brand-title">INDRA</span>
+                        <span class="indra-brand-subtitle">Weather Intelligence</span>
+                    </div>
+                </a>
+                <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="nav-menu indra-nav">
+                <a href="index.html" class="indra-nav-link"><i class="fa-solid fa-cloud-sun"></i> Weather Home</a>
+                <a href="dashboard.html" class="indra-nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+                <a href="forecast.html" class="indra-nav-link"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                <a href="analytics.html" class="indra-nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                <a href="alerts.html" class="indra-nav-link active" aria-current="page"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                <a href="map.html" class="indra-nav-link"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                <a href="search.html" class="indra-nav-link"><i class="fa-solid fa-magnifying-glass-location"></i> Search &amp; Cities</a>
+                <a href="settings.html" class="indra-nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+
+            <div class="sidebar-footer indra-sidebar-footer">
+                <div class="footer-credit">
+                    <p>&copy; <span id="footer-year"></span> INDRA Meteorology</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header indra-topbar">
+                <div class="header-left indra-topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title indra-topbar-title">
+                        <div class="title-row">
+                            <h1>Weather Alerts &amp; Hazards</h1>
+                            <span class="overall-pill normal indra-badge indra-badge--info" id="overall-status-pill">
+                                <i class="fa-solid fa-shield-halved"></i> <span class="skeleton-inline">Detecting...</span>
+                            </span>
+                        </div>
+                        <p id="active-city-subtitle">Detecting location...</p>
+                    </div>
+                </div>
+
+                <div class="header-right indra-topbar-actions">
+                    <div class="indra-segmented" id="unitToggleGroup" role="group" aria-label="Temperature unit">
+                        <button type="button" class="indra-segmented-btn unit-toggle-btn" data-unit="C" aria-pressed="true">&deg;C</button>
+                        <button type="button" class="indra-segmented-btn unit-toggle-btn" data-unit="F" aria-pressed="false">&deg;F</button>
+                    </div>
+                    <button type="button" class="theme-toggle-btn indra-btn indra-btn--sm" id="themeBtn" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
+                        <i class="fa-solid fa-sun" id="themeIcon"></i>
+                        <span id="themeLabel">Light Mode</span>
+                    </button>
+                    <div class="header-time indra-clock">
+                        <p class="indra-clock-date" id="current-date">--</p>
+                        <h2 class="indra-clock-time" id="current-time">--:--</h2>
+                    </div>
+                </div>
+            </header>
+
+            <!-- City Switcher & Refresh Toolbar -->
+            <section class="alerts-toolbar indra-card" aria-label="City and alert controls">
+                <div class="city-search-wrap">
+                    <div class="search-input-box">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="text" id="alert-city-search" placeholder="Search city to inspect hazards..." autocomplete="off" aria-label="Search city for weather alerts">
+                    </div>
+                    <div class="city-suggestions" id="alert-city-suggestions" role="listbox" hidden></div>
+                </div>
+
+                <div class="toolbar-actions">
+                    <select id="saved-city-select" class="toolbar-select" aria-label="Select watchlist city">
+                        <option value="">Watchlist Cities</option>
+                    </select>
+                    <button type="button" class="action-btn indra-btn indra-btn--sm" id="detect-location-btn" title="Use GPS Location">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                        <span>My Location</span>
+                    </button>
+                    <button type="button" class="action-btn primary indra-btn indra-btn--primary indra-btn--sm" id="refresh-alerts-btn" title="Refresh live weather hazards">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <button type="button" class="action-btn subtle indra-btn indra-btn--sm" id="restore-dismissed-btn" hidden>
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Restore (<span id="dismissed-count">0</span>)</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Notice Banners -->
+            <div class="notice-banner warning" id="alerts-disabled-banner" hidden>
+                <div class="notice-content">
+                    <i class="fa-solid fa-bell-slash"></i>
+                    <span>Hazard alert notifications are currently paused in <a href="settings.html">Settings</a>. Live meteorological hazards are still monitored below.</span>
+                </div>
+                <button type="button" class="notice-btn indra-btn indra-btn--primary indra-btn--sm" id="enable-alerts-btn">Re-enable Alerts</button>
+            </div>
+
+            <div class="notice-banner info" id="alerts-offline-banner" hidden>
+                <div class="notice-content">
+                    <i class="fa-solid fa-wifi"></i>
+                    <span id="offline-banner-text">--</span>
+                </div>
+            </div>
+
+            <!-- Quick Stats Summary Cards -->
+            <section class="stats-grid" aria-label="Alert severity counts">
+                <div class="stat-card critical indra-card">
+                    <div class="stat-info">
+                        <span class="stat-label">Critical Alerts</span>
+                        <h2 class="stat-value indra-tabular" id="count-critical">--</h2>
+                    </div>
+                    <i class="fa-solid fa-circle-radiation stat-icon" aria-hidden="true"></i>
+                </div>
+                <div class="stat-card warning indra-card">
+                    <div class="stat-info">
+                        <span class="stat-label">Active Warnings</span>
+                        <h2 class="stat-value indra-tabular" id="count-warning">--</h2>
+                    </div>
+                    <i class="fa-solid fa-triangle-exclamation stat-icon" aria-hidden="true"></i>
+                </div>
+                <div class="stat-card advisory indra-card">
+                    <div class="stat-info">
+                        <span class="stat-label">Advisories</span>
+                        <h2 class="stat-value indra-tabular" id="count-advisory">--</h2>
+                    </div>
+                    <i class="fa-solid fa-circle-info stat-icon" aria-hidden="true"></i>
+                </div>
+            </section>
+
+            <!-- Live 5-Hazard Telemetry Cards -->
+            <section class="hazard-cards-section indra-card" aria-label="Live hazard monitors">
+                <div class="section-header compact">
+                    <div>
+                        <h3>Hazard Posture Breakdown</h3>
+                        <p class="section-sub">Derived from 24-hour forecast, gusts, rainfall, heat stress, and US AQI</p>
+                    </div>
+                    <span class="last-sync-text" id="last-sync-text">--</span>
+                </div>
+                <div class="hazard-cards-grid" id="hazard-cards-grid">
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                </div>
+            </section>
+
+            <!-- Alerts Management Section -->
+            <section class="alerts-section indra-card" aria-label="Hazard alert bulletins">
+                <div class="section-header">
+                    <div>
+                        <h3>Active &amp; Monitored Bulletins</h3>
+                        <p class="section-sub" id="bulletins-subtitle">Filter by severity, acknowledge, or dismiss alerts</p>
+                    </div>
+                    <div class="filter-controls indra-segmented" role="group" aria-label="Filter alerts by severity">
+                        <button type="button" class="filter-btn indra-segmented-btn active" data-filter="all">All</button>
+                        <button type="button" class="filter-btn indra-segmented-btn" data-filter="critical">Critical</button>
+                        <button type="button" class="filter-btn indra-segmented-btn" data-filter="warning">Warning</button>
+                        <button type="button" class="filter-btn indra-segmented-btn" data-filter="advisory">Advisory</button>
+                    </div>
+                </div>
+
+                <div class="alerts-table-container">
+                    <table class="alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Severity</th>
+                                <th>Hazard &amp; Guidance</th>
+                                <th>Target Area</th>
+                                <th>Metric / Issued</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alerts-tbody">
+                            <tr>
+                                <td colspan="6" class="table-empty-cell">Detecting location and analyzing hazards...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Multi-City Hazard Monitor -->
+            <section class="multi-city-section indra-card" aria-label="Multi-city hazard comparison">
+                <div class="section-header">
+                    <div>
+                        <h3>Multi-City Hazard Watch</h3>
+                        <p class="section-sub">Inspect real-time alerts across your watchlist and dynamically discovered nearby cities</p>
+                    </div>
+                    <button type="button" class="action-btn indra-btn indra-btn--sm" id="scan-cities-btn">
+                        <i class="fa-solid fa-satellite-dish"></i>
+                        <span>Scan Nearby &amp; Saved</span>
+                    </button>
+                </div>
+                <div class="multi-city-grid" id="multi-city-grid">
+                    <p class="multi-city-hint">Click <strong>Scan Nearby &amp; Saved</strong> to evaluate live hazard levels across your watchlist and nearby cities.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="weather-api.js"></script>
+    <script src="alerts.js"></script>
+</body>
+</html>

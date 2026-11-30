@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Weather Operational Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body class="dark" data-theme="dark">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Canonical 8-Link Sidebar -->
+        <aside class="indra-sidebar sidebar" id="appSidebar" aria-label="Primary Navigation">
+            <div>
+                <div class="indra-sidebar-header">
+                    <a href="index.html" class="indra-brand">
+                        <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                        <div class="indra-brand-text">
+                            <span class="indra-brand-title">INDRA</span>
+                            <span class="indra-brand-subtitle">Weather Intelligence</span>
+                        </div>
+                    </a>
+                    <button type="button" id="sidebarCloseBtn" class="sidebar-close-btn" aria-label="Close navigation menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <nav class="indra-nav">
+                    <a href="index.html" class="indra-nav-link"><i class="fa-solid fa-cloud-sun"></i> Weather Home</a>
+                    <a href="dashboard.html" class="indra-nav-link active"><i class="fa-solid fa-house"></i> Dashboard</a>
+                    <a href="forecast.html" class="indra-nav-link"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                    <a href="analytics.html" class="indra-nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                    <a href="alerts.html" class="indra-nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                    <a href="map.html" class="indra-nav-link"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                    <a href="search.html" class="indra-nav-link"><i class="fa-solid fa-magnifying-glass-location"></i> Search &amp; Cities</a>
+                    <a href="settings.html" class="indra-nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+                </nav>
+            </div>
+
+            <div class="indra-sidebar-footer">
+                <span class="indra-badge indra-badge--live indra-badge--normal" style="align-self:flex-start;">LIVE TELEMETRY</span>
+                <span>&copy; <span class="js-year"></span> INDRA Meteorology</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="indra-topbar dash-topbar">
+                <div class="indra-topbar-left">
+                    <button type="button" id="sidebarToggleBtn" class="hamburger-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="appSidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="indra-topbar-title">
+                        <h1>Weather Dashboard</h1>
+                        <p id="dashLocationSubtitle">Detecting live weather station...</p>
+                    </div>
+                </div>
+
+                <div class="dash-search-wrap">
+                    <div class="dash-search-box" role="search">
+                        <input type="text" id="dashSearchInput" placeholder="Search city, town, or region..." autocomplete="off" aria-label="Search city">
+                        <button type="button" id="dashGpsBtn" class="dash-icon-btn" title="Use My Location" aria-label="Use My Location">
+                            <i class="fa-solid fa-location-crosshairs"></i>
+                        </button>
+                        <button type="button" id="dashSearchBtn" class="dash-search-submit" title="Search" aria-label="Search city">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                    <div id="dashSearchDropdown" class="dash-search-dropdown" role="listbox" hidden></div>
+                </div>
+
+                <div class="indra-topbar-actions">
+                    <button type="button" id="briefingBtn" class="indra-btn indra-btn--sm" title="INDRA Weather Briefing" aria-label="Show INDRA Weather Briefing">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="hide-sm">Briefing</span>
+                    </button>
+                    <button type="button" id="dashSaveCityBtn" class="indra-btn indra-btn--sm" title="Save active city" aria-pressed="false">
+                        <i class="fa-regular fa-star"></i>
+                        <span class="hide-sm">Save</span>
+                    </button>
+                    <button type="button" id="dashUnitBtn" class="indra-btn indra-btn--sm indra-tabular" title="Toggle °C / °F">°C</button>
+                    <button type="button" id="dashThemeBtn" class="indra-btn indra-btn--icon indra-btn--sm" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+                        <i class="fa-solid fa-sun"></i>
+                    </button>
+                    <div class="indra-clock" id="live-clock">
+                        <div class="indra-clock-date date">--</div>
+                        <div class="indra-clock-time time">--:--</div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="dashStatusBanner" class="dash-status-banner" role="status" aria-live="polite" hidden></div>
+
+            <!-- Current Weather Hero -->
+            <section class="indra-card indra-card--glass current-weather-card" aria-label="Current Weather">
+                <div class="hero-main-split">
+                    <div class="weather-main">
+                        <div class="hero-icon-box" id="dashHeroIconWrap">
+                            <i id="dashHeroIcon" class="fa-solid fa-cloud-sun weather-hero-icon" aria-hidden="true"></i>
+                        </div>
+                        <div class="temperature-container">
+                            <div class="loc-header-line">
+                                <span id="dashCityLabel" class="dash-city-label">Detecting location...</span>
+                                <span id="dashRegionLabel" class="dash-region-label">--</span>
+                            </div>
+                            <div class="temp-desc-line">
+                                <span id="dashTemp" class="main-temp indra-tabular">--</span>
+                                <div>
+                                    <div id="dashDesc" class="weather-desc">Awaiting live telemetry...</div>
+                                    <div id="dashLocalTime" class="dash-local-time">Station time: --</div>
+                                </div>
+                            </div>
+                            <div class="weather-meta-pills indra-tabular">
+                                <span class="indra-pill">Feels like <strong id="dashFeelsLike">--</strong></span>
+                                <span class="indra-pill">H/L <strong id="dashHighLow">-- / --</strong></span>
+                                <span class="indra-pill">Rain <strong id="dashRainChance">--%</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-metrics-grid indra-tabular">
+                        <div class="mini-metric"><span>Humidity</span><strong id="dashHumidityHero">--</strong></div>
+                        <div class="mini-metric"><span>Wind</span><strong id="dashWindHero">--</strong></div>
+                        <div class="mini-metric"><span>Pressure</span><strong id="dashPressureHero">--</strong></div>
+                        <div class="mini-metric"><span>Visibility</span><strong id="dashVisibilityHero">--</strong></div>
+                        <div class="mini-metric"><span>UV Index</span><strong id="dashUvHero">--</strong></div>
+                        <div class="mini-metric"><span>Dew Point</span><strong id="dashDewPointHero">--</strong></div>
+                        <div class="mini-metric"><span>Sunrise</span><strong id="dashSunrise">--</strong></div>
+                        <div class="mini-metric"><span>Sunset</span><strong id="dashSunset">--</strong></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Active Hazards Banner Strip -->
+            <section aria-label="Active Weather Hazards">
+                <div id="dashHazardStrip" class="indra-card dash-hazard-strip">
+                    <div class="hazard-strip-left">
+                        <span class="indra-badge indra-badge--neutral">Checking live atmospheric hazards...</span>
+                    </div>
+                    <a href="alerts.html" class="card-link">Alert Center <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </section>
+
+            <!-- Google Weather Interactive Hourly Forecast -->
+            <section class="indra-card dash-hourly-section" aria-label="Hourly Forecast">
+                <div class="card-section-header">
+                    <div>
+                        <h2>Hourly Forecast</h2>
+                        <p class="card-subtitle">Next 24 hours — switch tabs for Temperature, Precipitation, or Wind</p>
+                    </div>
+                    <div class="indra-segmented" role="tablist" aria-label="Hourly Metric Tabs">
+                        <button type="button" class="indra-segmented-btn active" data-hourly-tab="temp" role="tab" aria-selected="true">Temperature</button>
+                        <button type="button" class="indra-segmented-btn" data-hourly-tab="precip" role="tab" aria-selected="false">Precipitation</button>
+                        <button type="button" class="indra-segmented-btn" data-hourly-tab="wind" role="tab" aria-selected="false">Wind</button>
+                    </div>
+                </div>
+                <div class="dash-hourly-chart-wrap">
+                    <canvas id="dashHourlyChart"></canvas>
+                </div>
+                <div id="dashHourlyPreview" class="dash-hourly-strip"></div>
+            </section>
+
+            <!-- Expandable 10-Day Forecast Accordion -->
+            <section class="indra-card" aria-label="10-Day Weather Forecast">
+                <div class="card-section-header">
+                    <div>
+                        <h2>10-Day Forecast</h2>
+                        <p class="card-subtitle">Click any day row to expand wind, UV, precipitation, and daylight details</p>
+                    </div>
+                    <a href="forecast.html" class="card-link">Extended Forecast <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div id="dashDailyForecastList" class="daily-forecast-list"></div>
+            </section>
+
+            <!-- Today's Highlights Grid -->
+            <section aria-label="Today's Highlights">
+                <div class="section-label-row">
+                    <h2>Today's Highlights</h2>
+                </div>
+                <div class="metrics-subgrid indra-tabular" id="dashHighlightsGrid">
+                    <div class="indra-card metric-card">
+                        <div class="metric-icon uv-icon"><i class="fa-solid fa-sun"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">UV Index</span>
+                            <span class="metric-value"><span id="dashUv">--</span> <small id="dashUvLabel">(--)</small></span>
+                        </div>
+                    </div>
+                    <div class="indra-card metric-card">
+                        <div class="metric-icon humidity-icon"><i class="fa-solid fa-droplet"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Humidity &amp; Dew Point</span>
+                            <span class="metric-value"><span id="dashHumidity">--</span> <small id="dashDewPoint">Dew --</small></span>
+                        </div>
+                    </div>
+                    <div class="indra-card metric-card">
+                        <div class="metric-icon wind-icon"><i class="fa-solid fa-wind"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Wind &amp; Gusts</span>
+                            <span class="metric-value"><span id="dashWind">--</span> <small id="dashWindDir">--</small></span>
+                        </div>
+                    </div>
+                    <div class="indra-card metric-card">
+                        <div class="metric-icon pressure-icon"><i class="fa-solid fa-gauge"></i></div>
+                        <div class="metric-info">
+                            <span class="metric-label">Barometric Pressure</span>
+                            <span class="metric-value"><span id="dashPressure">--</span> <small id="dashVisibility">Vis --</small></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10-Day Temperature & Rainfall Analytics Charts -->
+            <section class="dash-charts-grid" aria-label="10-Day Temperature and Rainfall Charts">
+                <div class="indra-card">
+                    <div class="card-section-header">
+                        <div>
+                            <h2>10-Day Temperature Trend</h2>
+                            <p class="card-subtitle">Daily high &amp; low envelope</p>
+                        </div>
+                        <a href="analytics.html" class="card-link">Analytics <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="dash-chart-box">
+                        <canvas id="dashTempChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="indra-card">
+                    <div class="card-section-header">
+                        <div>
+                            <h2>10-Day Rainfall &amp; Probability</h2>
+                            <p class="card-subtitle">Projected precipitation sum &amp; chance</p>
+                        </div>
+                        <a href="analytics.html" class="card-link">Analytics <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="dash-chart-box">
+                        <canvas id="dashRainChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- US AQI & Live Hazard Cards -->
+            <section class="dash-secondary-grid" aria-label="Air Quality and Disaster Monitoring">
+                <div class="indra-card dash-aqi-card">
+                    <div class="card-section-header">
+                        <div>
+                            <h2>Air Quality (US AQI)</h2>
+                            <p class="card-subtitle">Live particulate &amp; gas telemetry</p>
+                        </div>
+                    </div>
+                    <div class="dash-aqi-top">
+                        <div class="dash-aqi-badge" id="dashAqiBadge">
+                            <span id="dashAqiScore" class="aqi-num">--</span>
+                            <span id="dashAqiStatus" class="aqi-lbl">--</span>
+                        </div>
+                        <p id="dashAqiAdvice" class="dash-aqi-advice">Awaiting live air quality readings...</p>
+                    </div>
+                    <div class="dash-pollutants indra-tabular">
+                        <div><span>PM2.5</span><strong id="dashPm25">--</strong></div>
+                        <div><span>PM10</span><strong id="dashPm10">--</strong></div>
+                        <div><span>O₃</span><strong id="dashO3">--</strong></div>
+                        <div><span>CO</span><strong id="dashCo">--</strong></div>
+                    </div>
+                </div>
+
+                <div class="indra-card">
+                    <div class="card-section-header">
+                        <div>
+                            <h2>Hazard &amp; Disaster Monitor</h2>
+                            <p class="card-subtitle">Live meteorological threat levels</p>
+                        </div>
+                        <a href="alerts.html" class="card-link">All Alerts <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                    <div class="dash-disaster-grid" id="dashDisasterGrid">
+                        <div class="disaster-mini-card" data-hazard="flood">
+                            <i class="fa-solid fa-water"></i>
+                            <h3>Flood</h3>
+                            <p>--</p>
+                            <small>--</small>
+                        </div>
+                        <div class="disaster-mini-card" data-hazard="thunderstorm">
+                            <i class="fa-solid fa-cloud-bolt"></i>
+                            <h3>Thunderstorm</h3>
+                            <p>--</p>
+                            <small>--</small>
+                        </div>
+                        <div class="disaster-mini-card" data-hazard="cyclone">
+                            <i class="fa-solid fa-hurricane"></i>
+                            <h3>Wind / Cyclone</h3>
+                            <p>--</p>
+                            <small>--</small>
+                        </div>
+                        <div class="disaster-mini-card" data-hazard="heatwave">
+                            <i class="fa-solid fa-temperature-full"></i>
+                            <h3>Heatwave</h3>
+                            <p>--</p>
+                            <small>--</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Telemetry-Derived Agriculture Advisory -->
+            <section class="indra-card" aria-label="Agriculture Advisory">
+                <div class="card-section-header">
+                    <div>
+                        <h2>Agriculture Advisory</h2>
+                        <p class="card-subtitle">Computed directly from live station temperature, humidity, rainfall &amp; wind telemetry</p>
+                    </div>
+                </div>
+                <div class="dash-agri-grid" id="dashAgriGrid">
+                    <div class="agri-mini-card">
+                        <i class="fa-solid fa-seedling"></i>
+                        <h3>Crop &amp; Thermal Stress</h3>
+                        <p id="dashAgriCrop">Awaiting live telemetry</p>
+                    </div>
+                    <div class="agri-mini-card">
+                        <i class="fa-solid fa-droplet"></i>
+                        <h3>Irrigation Guidance</h3>
+                        <p id="dashAgriIrrigation">Awaiting live telemetry</p>
+                    </div>
+                    <div class="agri-mini-card">
+                        <i class="fa-solid fa-wheat-awn"></i>
+                        <h3>Harvest &amp; Spraying</h3>
+                        <p id="dashAgriHarvest">Awaiting live telemetry</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Mini OSM + RainViewer Radar Map -->
+            <section class="indra-card" aria-label="Live Radar Map">
+                <div class="card-section-header">
+                    <div>
+                        <h2>Live Precipitation Radar</h2>
+                        <p class="card-subtitle" id="dashRadarStatus">Awaiting station coordinates...</p>
+                    </div>
+                    <a href="map.html" class="card-link">Open Full Weather Map <i class="fa-solid fa-up-right-from-square"></i></a>
+                </div>
+                <div id="dashWeatherMap" class="dash-mini-map" aria-label="Interactive precipitation radar map"></div>
+            </section>
+
+            <footer class="dash-footer">
+                <span>INDRA Weather Intelligence &bull; Open-Meteo &amp; RainViewer Live Telemetry</span>
+                <span>&copy; <span class="js-year"></span> INDRA Meteorology</span>
+            </footer>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="weather-api.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

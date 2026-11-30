@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Extended Forecast</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="forecast.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Canonical 8-Link Sidebar Navigation -->
+        <aside class="sidebar indra-sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-top">
+                <div class="sidebar-brand-row">
+                    <a href="index.html" class="indra-brand">
+                        <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                        <div class="indra-brand-text">
+                            <span class="indra-brand-title">INDRA</span>
+                            <span class="indra-brand-subtitle">Weather Intelligence</span>
+                        </div>
+                    </a>
+                    <button type="button" class="sidebar-close-btn" id="sidebarClose" aria-label="Close navigation menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <nav class="nav-menu indra-nav">
+                    <a href="index.html" class="nav-item indra-nav-link"><i class="fa-solid fa-cloud-sun"></i><span>Weather Home</span></a>
+                    <a href="dashboard.html" class="nav-item indra-nav-link"><i class="fa-solid fa-house"></i><span>Dashboard</span></a>
+                    <a href="forecast.html" class="nav-item indra-nav-link active" aria-current="page"><i class="fa-solid fa-calendar-days"></i><span>Forecast</span></a>
+                    <a href="analytics.html" class="nav-item indra-nav-link"><i class="fa-solid fa-chart-line"></i><span>Analytics</span></a>
+                    <a href="alerts.html" class="nav-item indra-nav-link"><i class="fa-solid fa-triangle-exclamation"></i><span>Alerts</span></a>
+                    <a href="map.html" class="nav-item indra-nav-link"><i class="fa-solid fa-map-location-dot"></i><span>Weather Map</span></a>
+                    <a href="search.html" class="nav-item indra-nav-link"><i class="fa-solid fa-magnifying-glass-location"></i><span>Search &amp; Cities</span></a>
+                    <a href="settings.html" class="nav-item indra-nav-link"><i class="fa-solid fa-gear"></i><span>Settings</span></a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer indra-sidebar-footer">
+                <span class="indra-badge indra-badge--normal indra-badge--live">Live Open-Meteo</span>
+                <span class="footer-copy">&copy; <span id="footerYear"></span> INDRA Meteorology</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Toolbar -->
+            <header class="main-header indra-topbar">
+                <div class="header-left indra-topbar-left">
+                    <button type="button" class="hamburger-btn" id="sidebarToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title indra-topbar-title">
+                        <h1>Extended Forecast</h1>
+                        <p id="forecastSubtitle">Detecting location...</p>
+                    </div>
+                </div>
+
+                <div class="header-controls indra-topbar-actions">
+                    <a href="search.html" class="city-badge indra-pill" id="activeCityBadge" title="Change active city in Search & Cities">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span id="activeCityName">Detecting location...</span>
+                        <i class="fa-solid fa-magnifying-glass city-jump-icon"></i>
+                    </a>
+
+                    <button type="button" class="icon-pill-btn indra-btn indra-btn--icon" id="detectLocationBtn" title="Use current GPS location" aria-label="Detect current location">
+                        <i class="fa-solid fa-crosshairs"></i>
+                    </button>
+
+                    <div class="unit-toggle indra-segmented" id="unitToggle" role="group" aria-label="Temperature Unit">
+                        <button type="button" class="unit-btn indra-segmented-btn active" id="unitBtnC" data-unit="C">°C</button>
+                        <button type="button" class="unit-btn indra-segmented-btn" id="unitBtnF" data-unit="F">°F</button>
+                    </div>
+
+                    <button type="button" class="theme-toggle-btn indra-btn indra-btn--sm" id="themeBtn" aria-label="Toggle color theme" title="Toggle Dark/Light Theme">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                        <span id="themeLabel">Dark</span>
+                    </button>
+
+                    <div class="header-time indra-clock" id="live-clock">
+                        <div class="date indra-clock-date" id="clockDate">--</div>
+                        <div class="time indra-clock-time" id="clockTime">--:--</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Status / Offline / Error Banner -->
+            <div class="status-banner hidden" id="statusBanner" role="status" aria-live="polite">
+                <div class="status-banner-content">
+                    <i class="fa-solid fa-circle-info" id="statusBannerIcon"></i>
+                    <span id="statusBannerText"></span>
+                </div>
+                <div class="status-banner-actions">
+                    <a href="search.html" class="indra-btn indra-btn--sm indra-btn--secondary hidden" id="bannerSearchLink">
+                        <i class="fa-solid fa-magnifying-glass-location"></i> Pick City
+                    </a>
+                    <button type="button" class="indra-btn indra-btn--sm indra-btn--primary hidden" id="bannerGpsBtn">
+                        <i class="fa-solid fa-crosshairs"></i> Use GPS
+                    </button>
+                    <button type="button" class="retry-btn indra-btn indra-btn--sm" id="retryBtn">
+                        <i class="fa-solid fa-rotate-right"></i> Retry
+                    </button>
+                </div>
+            </div>
+
+            <!-- Google Weather-Style Current Conditions Hero -->
+            <section class="hero-card indra-card indra-card--glass is-loading" id="currentSummaryCard" aria-label="Current weather overview">
+                <div class="hero-primary">
+                    <div class="hero-icon-wrap" id="heroIconWrap">
+                        <i class="fa-solid fa-sun" id="heroIcon"></i>
+                    </div>
+                    <div class="hero-temp-block">
+                        <div class="hero-temp-row">
+                            <span class="hero-temp indra-tabular" id="heroTemp">--°</span>
+                            <div class="hero-condition-stack">
+                                <span class="hero-condition" id="heroCondition">--</span>
+                                <span class="hero-feels" id="heroFeelsLike">Feels like --</span>
+                            </div>
+                        </div>
+                        <div class="hero-location-meta" id="heroHighLow">Today High -- • Low --</div>
+                    </div>
+                </div>
+
+                <div class="hero-metrics-grid">
+                    <div class="hero-metric">
+                        <span class="metric-label"><i class="fa-solid fa-droplet"></i> Precip</span>
+                        <strong class="metric-value indra-tabular" id="heroPrecip">--</strong>
+                    </div>
+                    <div class="hero-metric">
+                        <span class="metric-label"><i class="fa-solid fa-water"></i> Humidity</span>
+                        <strong class="metric-value indra-tabular" id="heroHumidity">--</strong>
+                    </div>
+                    <div class="hero-metric">
+                        <span class="metric-label"><i class="fa-solid fa-wind"></i> Wind</span>
+                        <strong class="metric-value indra-tabular" id="heroWind">--</strong>
+                    </div>
+                    <div class="hero-metric">
+                        <span class="metric-label"><i class="fa-solid fa-sun"></i> UV Index</span>
+                        <strong class="metric-value indra-tabular" id="heroUv">--</strong>
+                    </div>
+                    <div class="hero-metric">
+                        <span class="metric-label"><i class="fa-regular fa-sun"></i> Sun</span>
+                        <strong class="metric-value indra-tabular" id="heroSunTimes">-- / --</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Forecast Content Layout -->
+            <div class="forecast-layout">
+                <!-- Interactive Hourly Forecast (Google Weather Style) -->
+                <section class="forecast-card indra-card" aria-label="Interactive Hourly Forecast">
+                    <div class="section-header-bar">
+                        <div>
+                            <h3 class="section-title">Hourly Forecast</h3>
+                            <p class="section-subtitle" id="hourlyRangeCaption">Interactive next 24-48 hours trend &amp; hour-by-hour details</p>
+                        </div>
+
+                        <div class="hourly-toolbar">
+                            <div class="range-switch indra-segmented" role="group" aria-label="Hourly window">
+                                <button type="button" class="range-btn indra-segmented-btn active" id="range24Btn" data-hours="24">24h</button>
+                                <button type="button" class="range-btn indra-segmented-btn" id="range48Btn" data-hours="48">48h</button>
+                            </div>
+
+                            <div class="metric-tabs indra-segmented" id="metricTabs" role="tablist" aria-label="Hourly metric">
+                                <button type="button" class="metric-tab indra-segmented-btn active" role="tab" aria-selected="true" data-metric="temp">
+                                    <i class="fa-solid fa-temperature-half"></i> Temperature
+                                </button>
+                                <button type="button" class="metric-tab indra-segmented-btn" role="tab" aria-selected="false" data-metric="precip">
+                                    <i class="fa-solid fa-cloud-rain"></i> Precipitation
+                                </button>
+                                <button type="button" class="metric-tab indra-segmented-btn" role="tab" aria-selected="false" data-metric="wind">
+                                    <i class="fa-solid fa-wind"></i> Wind
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart.js Interactive Graph -->
+                    <div class="hourly-chart-wrap">
+                        <canvas id="hourlyChart" aria-label="Hourly weather chart"></canvas>
+                    </div>
+
+                    <!-- Selected Hour Quick Detail Highlight -->
+                    <div class="hourly-highlight" id="hourlyHighlight">
+                        <div class="highlight-main">
+                            <i class="fa-solid fa-sun highlight-icon" id="hlIcon"></i>
+                            <div>
+                                <div class="highlight-time" id="hlTime">--</div>
+                                <div class="highlight-cond" id="hlCondition">--</div>
+                            </div>
+                        </div>
+                        <div class="highlight-stats">
+                            <div class="hl-stat">
+                                <span>Temp / Feels</span>
+                                <strong class="indra-tabular" id="hlTemp">--</strong>
+                            </div>
+                            <div class="hl-stat">
+                                <span>Rain Chance</span>
+                                <strong class="indra-tabular" id="hlPrecip">--</strong>
+                            </div>
+                            <div class="hl-stat">
+                                <span>Wind &amp; Gusts</span>
+                                <strong class="indra-tabular" id="hlWind">--</strong>
+                            </div>
+                            <div class="hl-stat">
+                                <span>Humidity / Dew</span>
+                                <strong class="indra-tabular" id="hlHumidity">--</strong>
+                            </div>
+                            <div class="hl-stat">
+                                <span>UV / Cloud</span>
+                                <strong class="indra-tabular" id="hlUv">--</strong>
+                            </div>
+                            <div class="hl-stat">
+                                <span>Pressure / Vis</span>
+                                <strong class="indra-tabular" id="hlPressure">--</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable Hourly Strip -->
+                    <div class="hourly-strip-wrapper">
+                        <button type="button" class="scroll-nav-btn prev" id="hourlyPrevBtn" aria-label="Scroll hourly cards left">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <div class="hourly-scroll-container" id="hourlyCards" role="listbox" aria-label="Hourly forecast cards">
+                            <div class="hourly-skeleton-row">
+                                <div class="skeleton skeleton-card" style="min-width:102px;height:132px;"></div>
+                                <div class="skeleton skeleton-card" style="min-width:102px;height:132px;"></div>
+                                <div class="skeleton skeleton-card" style="min-width:102px;height:132px;"></div>
+                                <div class="skeleton skeleton-card" style="min-width:102px;height:132px;"></div>
+                                <div class="skeleton skeleton-card" style="min-width:102px;height:132px;"></div>
+                                <div class="skeleton skeleton-card" style="min-width:102px;height:132px;"></div>
+                            </div>
+                        </div>
+                        <button type="button" class="scroll-nav-btn next" id="hourlyNextBtn" aria-label="Scroll hourly cards right">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 10-Day Daily Forecast Accordion -->
+                <section class="forecast-card indra-card" aria-label="10-Day Daily Forecast">
+                    <div class="section-header-bar">
+                        <div>
+                            <h3 class="section-title">10-Day Forecast</h3>
+                            <p class="section-subtitle">Click any day for feels-like, wind, humidity, UV max, sunrise/sunset &amp; rainfall</p>
+                        </div>
+                        <button type="button" class="ghost-btn indra-btn indra-btn--sm indra-btn--secondary" id="toggleAllDaysBtn">
+                            <i class="fa-solid fa-angles-down"></i> <span>Expand All</span>
+                        </button>
+                    </div>
+
+                    <div class="timeline-container" id="dailyTimeline">
+                        <div class="skeleton skeleton-card" style="height:64px;"></div>
+                        <div class="skeleton skeleton-card" style="height:64px;"></div>
+                        <div class="skeleton skeleton-card" style="height:64px;"></div>
+                        <div class="skeleton skeleton-card" style="height:64px;"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="weather-api.js"></script>
+    <script src="forecast.js"></script>
+</body>
+</html>

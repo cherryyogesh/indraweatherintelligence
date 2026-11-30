@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA | Interactive Weather Map</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="brand.css">
+    <link rel="stylesheet" href="map.css">
+</head>
+<body class="dark" data-theme="dark">
+    <div class="container">
+        <!-- Mobile Sidebar Backdrop -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+        <!-- Canonical 8-Link Sidebar Navigation -->
+        <aside class="sidebar indra-sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div>
+                <div class="indra-sidebar-header">
+                    <a href="index.html" class="indra-brand">
+                        <img src="logo.svg" alt="INDRA Weather Intelligence" class="indra-logo-img indra-logo-img--md" width="40" height="40">
+                        <div class="indra-brand-text">
+                            <span class="indra-brand-title">INDRA</span>
+                            <span class="indra-brand-subtitle">Weather Intelligence</span>
+                        </div>
+                    </a>
+                    <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <nav class="nav-menu indra-nav">
+                    <a href="index.html" class="indra-nav-link"><i class="fa-solid fa-cloud-sun"></i> Weather Home</a>
+                    <a href="dashboard.html" class="indra-nav-link"><i class="fa-solid fa-house"></i> Dashboard</a>
+                    <a href="forecast.html" class="indra-nav-link"><i class="fa-solid fa-calendar-days"></i> Forecast</a>
+                    <a href="analytics.html" class="indra-nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                    <a href="alerts.html" class="indra-nav-link"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a>
+                    <a href="map.html" class="indra-nav-link active" aria-current="page"><i class="fa-solid fa-map-location-dot"></i> Weather Map</a>
+                    <a href="search.html" class="indra-nav-link"><i class="fa-solid fa-magnifying-glass-location"></i> Search &amp; Cities</a>
+                    <a href="settings.html" class="indra-nav-link"><i class="fa-solid fa-gear"></i> Settings</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer indra-sidebar-footer">
+                <div class="active-loc-chip" id="sidebarLocationChip" title="Active monitored city">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="sidebarCityName">Detecting location...</span>
+                </div>
+                <div class="footer-credit">
+                    <p>&copy; <span id="copyrightYear"></span> INDRA Meteorology</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header indra-topbar">
+                <div class="header-left indra-topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="header-title indra-topbar-title">
+                        <h1>Interactive Weather Map</h1>
+                        <p id="mapSubtitle">Live RainViewer precipitation radar, satellite terrain, and nearby weather stations</p>
+                    </div>
+                </div>
+
+                <div class="header-actions indra-topbar-actions">
+                    <button type="button" class="indra-btn indra-btn--sm" id="unitToggleBtn" title="Toggle temperature unit (°C / °F)">
+                        <span id="unitToggleLabel">°C</span>
+                    </button>
+                    <button type="button" class="indra-btn indra-btn--icon" id="themeBtn" title="Toggle Light/Dark Theme" aria-label="Toggle Light or Dark Theme">
+                        <i class="fa-solid fa-moon" id="themeIcon"></i>
+                    </button>
+                    <div class="header-time indra-clock">
+                        <div class="indra-clock-date" id="current-date">--</div>
+                        <div class="indra-clock-time" id="live-clock">--:--</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Map View Container Area -->
+            <section class="map-wrapper indra-card">
+                <!-- Map Toolbar: Search, Layer Switcher, Location Actions -->
+                <div class="map-toolbar">
+                    <div class="toolbar-search-wrap">
+                        <div class="map-search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="mapCitySearch" placeholder="Jump to city on map..." autocomplete="off" aria-label="Search city on map">
+                            <button type="button" class="search-clear-btn hidden" id="mapSearchClear" aria-label="Clear search">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="map-autocomplete hidden" id="mapAutocomplete" role="listbox"></div>
+                    </div>
+
+                    <div class="toolbar-controls">
+                        <div class="layer-switcher indra-segmented" role="group" aria-label="Base map layer">
+                            <button type="button" class="layer-btn indra-segmented-btn active" data-base="auto" title="Theme-matched map">
+                                <i class="fa-solid fa-circle-half-stroke"></i> Auto
+                            </button>
+                            <button type="button" class="layer-btn indra-segmented-btn" data-base="satellite" title="Satellite imagery">
+                                <i class="fa-solid fa-satellite"></i> Satellite
+                            </button>
+                            <button type="button" class="layer-btn indra-segmented-btn" data-base="terrain" title="Topographic terrain">
+                                <i class="fa-solid fa-mountain"></i> Terrain
+                            </button>
+                        </div>
+
+                        <button type="button" class="toggle-chip active" id="btnToggleRadar" title="Toggle RainViewer precipitation radar">
+                            <i class="fa-solid fa-cloud-showers-heavy"></i> Radar
+                        </button>
+                        <button type="button" class="toggle-chip active" id="btnToggleMarkers" title="Toggle city weather markers">
+                            <i class="fa-solid fa-location-dot"></i> Cities
+                        </button>
+
+                        <button type="button" class="indra-btn indra-btn--sm" id="btn-my-location" title="Use browser GPS location">
+                            <i class="fa-solid fa-location-crosshairs"></i> <span>My Location</span>
+                        </button>
+                        <button type="button" class="indra-btn indra-btn--sm indra-btn--primary" id="btn-recenter" title="Recenter on active city">
+                            <i class="fa-solid fa-crosshairs"></i> <span id="recenterLabel">Recenter</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Map Status & Radar Playback Bar -->
+                <div class="radar-bar">
+                    <div class="map-status">
+                        <span class="pulse-dot" id="radarStatusDot"></span>
+                        <p id="radarStatusText">Connecting to RainViewer radar...</p>
+                    </div>
+
+                    <div class="radar-playback" id="radarPlaybackControls">
+                        <button type="button" class="radar-play-btn" id="btnRadarPlay" title="Play/Pause radar animation" aria-label="Play or pause radar">
+                            <i class="fa-solid fa-play" id="radarPlayIcon"></i>
+                        </button>
+                        <button type="button" class="radar-step-btn" id="btnRadarPrev" title="Previous frame" aria-label="Previous radar frame">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <input type="range" id="radarSlider" min="0" max="0" value="0" aria-label="Radar timeline frame">
+                        <button type="button" class="radar-step-btn" id="btnRadarNext" title="Next frame" aria-label="Next radar frame">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                        <span class="radar-timestamp" id="radarTimestamp">--:--</span>
+                    </div>
+                </div>
+
+                <!-- Map Canvas + Live Weather Floating Overlay Card -->
+                <div class="map-stage">
+                    <div id="weather-map"></div>
+
+                    <!-- Live Weather Overlay Card -->
+                    <aside class="weather-overlay-card is-loading" id="weatherOverlayCard" aria-label="Active location weather summary">
+                        <div class="overlay-card-header">
+                            <div>
+                                <span class="indra-badge indra-badge--warning" id="overlayStaleBadge" hidden>Cached</span>
+                                <h3 id="overlayCityName">Detecting location...</h3>
+                                <p id="overlayRegionLabel">--</p>
+                            </div>
+                            <i class="fa-solid fa-cloud overlay-weather-icon" id="overlayWeatherIcon" aria-hidden="true"></i>
+                        </div>
+
+                        <div class="overlay-temp-row">
+                            <span class="overlay-temp indra-tabular" id="overlayTemp">--°</span>
+                            <div class="overlay-cond-wrap">
+                                <span class="overlay-condition" id="overlayCondition">--</span>
+                                <span class="overlay-feels" id="overlayFeelsLike">Feels like --°</span>
+                            </div>
+                        </div>
+
+                        <div class="overlay-metrics-grid">
+                            <div class="overlay-metric">
+                                <span class="om-label"><i class="fa-solid fa-wind"></i> Wind</span>
+                                <strong id="overlayWind">--</strong>
+                            </div>
+                            <div class="overlay-metric">
+                                <span class="om-label"><i class="fa-solid fa-droplet"></i> Precip</span>
+                                <strong id="overlayPrecip">--</strong>
+                            </div>
+                            <div class="overlay-metric">
+                                <span class="om-label"><i class="fa-solid fa-water"></i> Humidity</span>
+                                <strong id="overlayHumidity">--</strong>
+                            </div>
+                            <div class="overlay-metric">
+                                <span class="om-label"><i class="fa-solid fa-lungs"></i> US AQI</span>
+                                <strong id="overlayAqi">--</strong>
+                            </div>
+                        </div>
+
+                        <div class="overlay-card-actions">
+                            <button type="button" class="overlay-action-btn" id="overlaySaveBtn">
+                                <i class="fa-regular fa-bookmark"></i> <span>Save City</span>
+                            </button>
+                            <a href="forecast.html" class="overlay-action-link">
+                                Forecast <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </aside>
+                </div>
+
+                <!-- Radar Legend -->
+                <div class="map-legend">
+                    <span class="legend-title">Precipitation Intensity:</span>
+                    <div class="legend-scale">
+                        <span>Light</span>
+                        <div class="legend-gradient"></div>
+                        <span>Heavy / Storm</span>
+                    </div>
+                    <span class="legend-hint" id="mapFeedbackMsg"></span>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="weather-api.js"></script>
+    <script src="map.js"></script>
+</body>
+</html>
