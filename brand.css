@@ -23,17 +23,17 @@ body.dark {
                          radial-gradient(circle at 88% 90%, rgba(99, 102, 241, 0.16), transparent 44%),
                          linear-gradient(145deg, #060f1d 0%, #0b192e 55%, #0e223d 100%);
     --indra-bg-sidebar: rgba(10, 20, 38, 0.92);
-    --indra-bg-topbar: rgba(12, 24, 45, 0.78);
-    --indra-bg-card: rgba(16, 30, 54, 0.78);
-    --indra-bg-card-elevated: rgba(22, 40, 70, 0.9);
-    --indra-bg-card-hover: rgba(28, 49, 84, 0.92);
+    --indra-bg-topbar: rgba(10, 22, 42, 0.74);
+    --indra-bg-card: rgba(13, 27, 50, 0.75);
+    --indra-bg-card-elevated: rgba(19, 36, 65, 0.87);
+    --indra-bg-card-hover: rgba(25, 46, 82, 0.91);
     --indra-bg-input: rgba(15, 28, 50, 0.85);
     --indra-bg-pill: rgba(148, 163, 184, 0.1);
     --indra-bg-dropdown: #0f203a;
 
     /* Borders */
-    --indra-border: rgba(148, 163, 184, 0.14);
-    --indra-border-strong: rgba(148, 163, 184, 0.26);
+    --indra-border: rgba(148, 163, 184, 0.16);
+    --indra-border-strong: rgba(148, 163, 184, 0.28);
     --indra-border-accent: rgba(56, 189, 248, 0.42);
 
     /* Typography */
@@ -66,10 +66,10 @@ body.dark {
     --indra-info-border: rgba(56, 189, 248, 0.35);
 
     /* Elevation & Radii */
-    --indra-blur: 14px;
-    --indra-shadow-sm: 0 4px 12px rgba(2, 6, 23, 0.25);
-    --indra-shadow-card: 0 12px 32px rgba(2, 6, 23, 0.34);
-    --indra-shadow-lg: 0 22px 54px rgba(2, 6, 23, 0.55);
+    --indra-blur: 16px;
+    --indra-shadow-sm: 0 4px 12px rgba(2, 6, 23, 0.28);
+    --indra-shadow-card: 0 14px 36px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --indra-shadow-lg: 0 22px 54px rgba(2, 6, 23, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
     --indra-glow-accent: 0 8px 24px rgba(14, 165, 233, 0.28);
 
     --indra-radius-sm: 10px;
@@ -96,16 +96,16 @@ body.light {
                          radial-gradient(circle at 88% 90%, rgba(37, 99, 235, 0.08), transparent 44%),
                          linear-gradient(145deg, #f3f8fe 0%, #eaf2fb 55%, #e2eefb 100%);
     --indra-bg-sidebar: rgba(255, 255, 255, 0.94);
-    --indra-bg-topbar: rgba(255, 255, 255, 0.86);
-    --indra-bg-card: rgba(255, 255, 255, 0.88);
-    --indra-bg-card-elevated: #ffffff;
-    --indra-bg-card-hover: #ffffff;
+    --indra-bg-topbar: rgba(255, 255, 255, 0.84);
+    --indra-bg-card: rgba(255, 255, 255, 0.85);
+    --indra-bg-card-elevated: rgba(255, 255, 255, 0.94);
+    --indra-bg-card-hover: rgba(255, 255, 255, 0.98);
     --indra-bg-input: #f8fafc;
     --indra-bg-pill: rgba(15, 23, 42, 0.05);
     --indra-bg-dropdown: #ffffff;
 
     /* Borders */
-    --indra-border: rgba(15, 23, 42, 0.09);
+    --indra-border: rgba(15, 23, 42, 0.1);
     --indra-border-strong: rgba(15, 23, 42, 0.18);
     --indra-border-accent: rgba(2, 132, 199, 0.36);
 
@@ -139,9 +139,9 @@ body.light {
     --indra-info-border: rgba(2, 132, 199, 0.28);
 
     /* Elevation */
-    --indra-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-    --indra-shadow-card: 0 10px 28px rgba(15, 23, 42, 0.07);
-    --indra-shadow-lg: 0 20px 46px rgba(15, 23, 42, 0.14);
+    --indra-shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --indra-shadow-card: 0 12px 32px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    --indra-shadow-lg: 0 20px 46px rgba(15, 23, 42, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     --indra-glow-accent: 0 8px 20px rgba(2, 132, 199, 0.22);
 
     /* Skeleton Shimmer */
@@ -385,8 +385,8 @@ body {
     padding: 14px 20px;
     margin-bottom: 22px;
     background: var(--indra-bg-topbar);
-    backdrop-filter: blur(var(--indra-blur));
-    -webkit-backdrop-filter: blur(var(--indra-blur));
+    backdrop-filter: blur(var(--indra-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--indra-blur)) saturate(135%);
     border: 1px solid var(--indra-border);
     border-radius: var(--indra-radius-lg);
     box-shadow: var(--indra-shadow-sm);
@@ -472,8 +472,8 @@ body {
    -------------------------------------------------------------------------- */
 .indra-card {
     background: var(--indra-bg-card);
-    backdrop-filter: blur(var(--indra-blur));
-    -webkit-backdrop-filter: blur(var(--indra-blur));
+    backdrop-filter: blur(var(--indra-blur)) saturate(135%);
+    -webkit-backdrop-filter: blur(var(--indra-blur)) saturate(135%);
     border: 1px solid var(--indra-border);
     border-radius: var(--indra-radius-lg);
     box-shadow: var(--indra-shadow-card);
@@ -491,6 +491,8 @@ body {
 
 .indra-card--glass {
     background: linear-gradient(145deg, var(--indra-bg-card-elevated), var(--indra-bg-card));
+    backdrop-filter: blur(calc(var(--indra-blur) + 2px)) saturate(140%);
+    -webkit-backdrop-filter: blur(calc(var(--indra-blur) + 2px)) saturate(140%);
     border: 1px solid var(--indra-border-strong);
 }
 
@@ -901,52 +903,76 @@ body {
 }
 
 /* --------------------------------------------------------------------------
-   10. 4D Moving Volumetric Clouds Sky (#indraSkyBackdrop / .indra-sky-backdrop)
+   10. Photorealistic Procedural Cloud Sky & Cozy Horizon (#indraSkyBackdrop)
    -------------------------------------------------------------------------- */
-@keyframes indra-cloud-drift-far {
-    0% {
-        transform: translate3d(-12%, 0, -240px) scale(1.28);
-    }
-    50% {
-        transform: translate3d(8%, -1.5%, -210px) scale(1.3);
-    }
-    100% {
-        transform: translate3d(-12%, 0, -240px) scale(1.28);
-    }
-}
-
-@keyframes indra-cloud-drift-mid {
-    0% {
-        transform: translate3d(10%, 1%, -115px) scale(1.14);
-    }
-    50% {
-        transform: translate3d(-10%, -1%, -90px) scale(1.16);
-    }
-    100% {
-        transform: translate3d(10%, 1%, -115px) scale(1.14);
-    }
-}
-
-@keyframes indra-cloud-drift-near {
-    0% {
-        transform: translate3d(-8%, 0.5%, -25px) scale(1.04);
-    }
-    50% {
-        transform: translate3d(9%, -1.2%, -5px) scale(1.06);
-    }
-    100% {
-        transform: translate3d(-8%, 0.5%, -25px) scale(1.04);
-    }
-}
-
 @keyframes indra-sky-pulse {
     0%, 100% {
-        opacity: 0.72;
+        opacity: 0.48;
         transform: scale(1);
     }
     50% {
-        opacity: 0.95;
-        transform: scale(1.06);
+        opacity: 0.68;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes indra-mist-drift {
+    0%, 100% {
+        opacity: 0.86;
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        opacity: 1;
+        transform: translate3d(0, -3px, 0);
+    }
+}
+
+@keyframes indra-house-pulse {
+    0%, 100% {
+        opacity: calc(0.86 * var(--indra-house-glow-opacity, 1));
+        filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+    }
+    50% {
+        opacity: var(--indra-house-glow-opacity, 1);
+        filter: drop-shadow(0 0 13px rgba(251, 191, 36, 0.88));
+    }
+}
+
+@keyframes indra-aura-breathe {
+    0%, 100% {
+        opacity: calc(0.76 * var(--indra-house-aura-opacity, 0.9));
+        transform: scale(0.98);
+    }
+    50% {
+        opacity: var(--indra-house-aura-opacity, 0.9);
+        transform: scale(1.04);
+    }
+}
+
+@keyframes indra-smoke-rise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 4px, 0) scale(0.84);
+    }
+    24% {
+        opacity: var(--indra-smoke-opacity, 0.56);
+    }
+    78% {
+        opacity: calc(var(--indra-smoke-opacity, 0.56) * 0.45);
+        transform: translate3d(9px, -16px, 0) scale(1.12);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(16px, -28px, 0) scale(1.26);
+    }
+}
+
+@keyframes indra-trees-sway {
+    0%, 100% {
+        transform: rotate(-0.75deg) skewX(-0.5deg);
+    }
+    50% {
+        transform: rotate(1.05deg) skewX(0.8deg);
     }
 }
 
@@ -959,10 +985,15 @@ body {
     overflow: hidden;
     background: var(--indra-bg-gradient);
     transition: background 0.8s ease, opacity 0.4s ease;
-    --indra-puff-top: rgba(255, 255, 255, 0.24);
-    --indra-puff-mid: rgba(186, 230, 253, 0.14);
-    --indra-puff-edge: rgba(56, 189, 248, 0.04);
-    --indra-sky-glow-color: rgba(56, 189, 248, 0.22);
+    --indra-sky-glow-color: rgba(56, 189, 248, 0.2);
+    --indra-horizon-mist-top: rgba(14, 34, 61, 0.16);
+    --indra-horizon-mist-bottom: rgba(6, 15, 29, 0.56);
+    --indra-horizon-opacity: 0.96;
+    --indra-house-glow-color: rgba(251, 191, 36, 0.26);
+    --indra-house-glow-opacity: 0.96;
+    --indra-house-aura-opacity: 0.9;
+    --indra-smoke-opacity: 0.56;
+    --indra-trees-sway-duration: 7.5s;
 }
 
 #indraSkyBackdrop::after,
@@ -970,10 +1001,13 @@ body {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;
     background: linear-gradient(
         180deg,
-        rgba(6, 15, 29, 0.12) 0%,
-        rgba(6, 15, 29, 0.28) 100%
+        rgba(6, 15, 29, 0.22) 0%,
+        rgba(6, 15, 29, 0.3) 50%,
+        rgba(6, 15, 29, 0.16) 82%,
+        rgba(6, 15, 29, 0.04) 100%
     );
     pointer-events: none;
 }
@@ -986,214 +1020,335 @@ html.light .indra-sky-backdrop::after,
 body.light .indra-sky-backdrop::after {
     background: linear-gradient(
         180deg,
-        rgba(241, 246, 251, 0.12) 0%,
-        rgba(226, 238, 251, 0.26) 100%
+        rgba(241, 247, 255, 0.2) 0%,
+        rgba(232, 242, 253, 0.26) 52%,
+        rgba(226, 238, 251, 0.14) 84%,
+        rgba(226, 238, 251, 0.02) 100%
     );
 }
 
 /* Sky Moods (Theme-aware so text stays legible in both dark and light mode) */
 .indra-sky--day {
-    background: radial-gradient(circle at 82% 14%, rgba(251, 191, 36, 0.24), transparent 36%),
-                radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.22), transparent 46%),
+    background: radial-gradient(circle at 82% 14%, rgba(251, 191, 36, 0.22), transparent 38%),
+                radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.2), transparent 48%),
                 linear-gradient(150deg, #071932 0%, #0d2b4e 52%, #13416e 100%);
-    --indra-puff-top: rgba(255, 255, 255, 0.34);
-    --indra-puff-mid: rgba(224, 242, 254, 0.2);
-    --indra-sky-glow-color: rgba(253, 224, 71, 0.24);
+    --indra-sky-glow-color: rgba(253, 224, 71, 0.2);
+    --indra-horizon-mist-top: rgba(19, 65, 110, 0.18);
+    --indra-horizon-mist-bottom: rgba(7, 25, 50, 0.54);
+    --indra-house-glow-opacity: 0.9;
+    --indra-house-aura-opacity: 0.82;
 }
 
 [data-theme="light"] .indra-sky--day,
 html.light .indra-sky--day,
 body.light .indra-sky--day {
-    background: radial-gradient(circle at 84% 14%, rgba(253, 224, 71, 0.45), transparent 36%),
-                radial-gradient(circle at 18% 20%, rgba(125, 211, 252, 0.42), transparent 48%),
+    background: radial-gradient(circle at 84% 14%, rgba(253, 224, 71, 0.36), transparent 36%),
+                radial-gradient(circle at 18% 20%, rgba(125, 211, 252, 0.38), transparent 48%),
                 linear-gradient(155deg, #dff1ff 0%, #eaf5ff 55%, #d6ebff 100%);
-    --indra-puff-top: rgba(255, 255, 255, 0.88);
-    --indra-puff-mid: rgba(241, 245, 249, 0.62);
-    --indra-puff-edge: rgba(186, 230, 253, 0.18);
+    --indra-sky-glow-color: rgba(253, 224, 71, 0.24);
+    --indra-horizon-mist-top: rgba(214, 235, 255, 0.16);
+    --indra-horizon-mist-bottom: rgba(186, 218, 248, 0.48);
+    --indra-horizon-opacity: 0.86;
+    --indra-house-glow-color: rgba(251, 191, 36, 0.2);
+    --indra-house-glow-opacity: 0.78;
+    --indra-house-aura-opacity: 0.58;
+    --indra-smoke-opacity: 0.44;
 }
 
 .indra-sky--night {
-    background: radial-gradient(circle at 80% 16%, rgba(129, 140, 248, 0.22), transparent 36%),
+    background: radial-gradient(circle at 80% 16%, rgba(129, 140, 248, 0.2), transparent 36%),
                 radial-gradient(circle at 16% 80%, rgba(14, 165, 233, 0.14), transparent 46%),
                 linear-gradient(155deg, #040914 0%, #081225 55%, #0d1d38 100%);
-    --indra-puff-top: rgba(191, 219, 254, 0.18);
-    --indra-puff-mid: rgba(99, 102, 241, 0.12);
-    --indra-sky-glow-color: rgba(129, 140, 248, 0.2);
+    --indra-sky-glow-color: rgba(129, 140, 248, 0.18);
+    --indra-horizon-mist-top: rgba(13, 29, 56, 0.2);
+    --indra-horizon-mist-bottom: rgba(4, 9, 20, 0.62);
+    --indra-horizon-opacity: 1;
+    --indra-house-glow-color: rgba(251, 191, 36, 0.36);
+    --indra-house-glow-opacity: 1;
+    --indra-house-aura-opacity: 1;
+    --indra-smoke-opacity: 0.62;
 }
 
 [data-theme="light"] .indra-sky--night,
 html.light .indra-sky--night,
 body.light .indra-sky--night {
-    background: radial-gradient(circle at 80% 16%, rgba(99, 102, 241, 0.22), transparent 36%),
+    background: radial-gradient(circle at 80% 16%, rgba(99, 102, 241, 0.2), transparent 36%),
                 linear-gradient(155deg, #dbe6f7 0%, #e4edf9 55%, #cfdcf0 100%);
-    --indra-puff-top: rgba(255, 255, 255, 0.72);
-    --indra-puff-mid: rgba(203, 213, 225, 0.45);
+    --indra-horizon-mist-top: rgba(207, 220, 240, 0.2);
+    --indra-horizon-mist-bottom: rgba(169, 189, 222, 0.5);
+    --indra-horizon-opacity: 0.9;
+    --indra-house-glow-opacity: 0.95;
+    --indra-house-aura-opacity: 0.78;
 }
 
 .indra-sky--cloudy {
-    background: radial-gradient(circle at 50% 12%, rgba(148, 163, 184, 0.22), transparent 45%),
+    background: radial-gradient(circle at 50% 12%, rgba(148, 163, 184, 0.2), transparent 46%),
                 linear-gradient(155deg, #0a1628 0%, #16263f 55%, #1e3352 100%);
-    --indra-puff-top: rgba(226, 232, 240, 0.28);
-    --indra-puff-mid: rgba(148, 163, 184, 0.18);
-    --indra-sky-glow-color: rgba(148, 163, 184, 0.2);
+    --indra-sky-glow-color: rgba(148, 163, 184, 0.16);
+    --indra-horizon-mist-top: rgba(30, 51, 82, 0.22);
+    --indra-horizon-mist-bottom: rgba(10, 22, 40, 0.58);
+    --indra-smoke-opacity: 0.65;
+    --indra-trees-sway-duration: 6.4s;
 }
 
 [data-theme="light"] .indra-sky--cloudy,
 html.light .indra-sky--cloudy,
 body.light .indra-sky--cloudy {
     background: linear-gradient(155deg, #e2e8f0 0%, #eef2f7 52%, #d8e2ee 100%);
-    --indra-puff-top: rgba(255, 255, 255, 0.85);
-    --indra-puff-mid: rgba(203, 213, 225, 0.56);
+    --indra-horizon-mist-top: rgba(216, 226, 238, 0.22);
+    --indra-horizon-mist-bottom: rgba(176, 194, 216, 0.5);
+    --indra-horizon-opacity: 0.88;
+    --indra-house-glow-opacity: 0.85;
+    --indra-house-aura-opacity: 0.65;
 }
 
 .indra-sky--rain {
-    background: radial-gradient(circle at 75% 18%, rgba(14, 165, 233, 0.2), transparent 40%),
+    background: radial-gradient(circle at 75% 18%, rgba(14, 165, 233, 0.18), transparent 40%),
                 linear-gradient(160deg, #061322 0%, #0d2238 55%, #14324f 100%);
-    --indra-puff-top: rgba(148, 163, 184, 0.24);
-    --indra-puff-mid: rgba(56, 189, 248, 0.14);
-    --indra-sky-glow-color: rgba(14, 165, 233, 0.22);
+    --indra-sky-glow-color: rgba(14, 165, 233, 0.18);
+    --indra-horizon-mist-top: rgba(20, 50, 79, 0.26);
+    --indra-horizon-mist-bottom: rgba(6, 19, 34, 0.64);
+    --indra-house-glow-color: rgba(251, 191, 36, 0.32);
+    --indra-house-glow-opacity: 0.98;
+    --indra-house-aura-opacity: 0.95;
+    --indra-trees-sway-duration: 4.4s;
 }
 
 [data-theme="light"] .indra-sky--rain,
 html.light .indra-sky--rain,
 body.light .indra-sky--rain {
     background: linear-gradient(160deg, #cfe0f2 0%, #dde9f5 55%, #c2d6ec 100%);
-    --indra-puff-top: rgba(248, 250, 252, 0.78);
-    --indra-puff-mid: rgba(148, 163, 184, 0.42);
+    --indra-horizon-mist-top: rgba(194, 214, 236, 0.26);
+    --indra-horizon-mist-bottom: rgba(148, 174, 204, 0.56);
+    --indra-horizon-opacity: 0.9;
+    --indra-house-glow-opacity: 0.92;
+    --indra-house-aura-opacity: 0.76;
 }
 
 .indra-sky--storm {
-    background: radial-gradient(circle at 70% 20%, rgba(99, 102, 241, 0.24), transparent 38%),
-                radial-gradient(circle at 24% 72%, rgba(245, 158, 11, 0.1), transparent 40%),
+    background: radial-gradient(circle at 70% 20%, rgba(99, 102, 241, 0.2), transparent 38%),
+                radial-gradient(circle at 24% 72%, rgba(245, 158, 11, 0.08), transparent 40%),
                 linear-gradient(160deg, #040914 0%, #0d162c 52%, #192442 100%);
-    --indra-puff-top: rgba(148, 163, 184, 0.22);
-    --indra-puff-mid: rgba(71, 85, 105, 0.2);
-    --indra-sky-glow-color: rgba(129, 140, 248, 0.26);
+    --indra-sky-glow-color: rgba(129, 140, 248, 0.2);
+    --indra-horizon-mist-top: rgba(25, 36, 66, 0.28);
+    --indra-horizon-mist-bottom: rgba(4, 9, 20, 0.68);
+    --indra-house-glow-color: rgba(251, 191, 36, 0.38);
+    --indra-house-glow-opacity: 1;
+    --indra-house-aura-opacity: 1;
+    --indra-smoke-opacity: 0.48;
+    --indra-trees-sway-duration: 2.8s;
 }
 
 [data-theme="light"] .indra-sky--storm,
 html.light .indra-sky--storm,
 body.light .indra-sky--storm {
     background: linear-gradient(160deg, #bccad9 0%, #cbd5e1 52%, #aebfd4 100%);
-    --indra-puff-top: rgba(241, 245, 249, 0.72);
-    --indra-puff-mid: rgba(100, 116, 139, 0.36);
+    --indra-horizon-mist-top: rgba(174, 191, 212, 0.28);
+    --indra-horizon-mist-bottom: rgba(124, 146, 174, 0.58);
+    --indra-horizon-opacity: 0.94;
+    --indra-house-glow-opacity: 0.98;
+    --indra-house-aura-opacity: 0.85;
 }
 
 .indra-sky-glow {
     position: absolute;
-    top: -12%;
-    right: -6%;
-    width: clamp(280px, 38vw, 560px);
-    height: clamp(280px, 38vw, 560px);
+    top: -14%;
+    right: -8%;
+    width: clamp(260px, 34vw, 500px);
+    height: clamp(260px, 34vw, 500px);
     border-radius: 50%;
-    background: radial-gradient(circle, var(--indra-sky-glow-color) 0%, transparent 70%);
-    filter: blur(28px);
+    background: radial-gradient(circle, var(--indra-sky-glow-color) 0%, transparent 72%);
+    filter: blur(36px);
+    z-index: 0;
     animation: indra-sky-pulse 14s ease-in-out infinite;
 }
 
-.indra-cloud-stage {
-    position: absolute;
-    inset: 0;
-    perspective: 900px;
-    perspective-origin: 50% 42%;
-    transform-style: preserve-3d;
-    overflow: hidden;
-}
-
-.indra-cloud-plane {
-    position: absolute;
-    inset: -12% -16%;
-    transform-style: preserve-3d;
-    will-change: transform;
-}
-
-.indra-cloud-plane--far {
-    opacity: 0.55;
-    animation: indra-cloud-drift-far 92s ease-in-out infinite;
-}
-
-.indra-cloud-plane--mid {
-    opacity: 0.72;
-    animation: indra-cloud-drift-mid 62s ease-in-out infinite;
-}
-
-.indra-cloud-plane--near {
-    opacity: 0.86;
-    animation: indra-cloud-drift-near 40s ease-in-out infinite;
-}
-
+/* Neutralize legacy blurry CSS cloud ovals so procedural real-cloud canvases render unobstructed */
+#indraSkyBackdrop .indra-cloud-stage,
+.indra-sky-backdrop .indra-cloud-stage,
+.indra-cloud-plane,
+.indra-cloud-plane--far,
+.indra-cloud-plane--mid,
+.indra-cloud-plane--near,
 .indra-cloud-puff {
-    position: absolute;
-    left: var(--puff-x, 15%);
-    top: var(--puff-y, 18%);
-    width: var(--puff-w, 340px);
-    height: var(--puff-h, 135px);
-    border-radius: 9999px;
-    background: radial-gradient(
-        ellipse at 48% 32%,
-        var(--indra-puff-top) 0%,
-        var(--indra-puff-mid) 52%,
-        var(--indra-puff-edge) 78%,
-        transparent 100%
-    );
-    filter: blur(18px);
-    opacity: var(--puff-opacity, 0.85);
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    animation: none !important;
 }
-
-.indra-cloud-puff::before,
-.indra-cloud-puff::after {
-    content: "";
-    position: absolute;
-    border-radius: 50%;
-    background: radial-gradient(
-        circle at 45% 35%,
-        var(--indra-puff-top) 0%,
-        var(--indra-puff-mid) 56%,
-        transparent 100%
-    );
-}
-
-.indra-cloud-puff::before {
-    width: 58%;
-    height: 118%;
-    left: 14%;
-    top: -42%;
-}
-
-.indra-cloud-puff::after {
-    width: 46%;
-    height: 98%;
-    right: 16%;
-    top: -28%;
-}
-
-.indra-cloud-puff--1 { --puff-x: 6%;  --puff-y: 10%; --puff-w: 420px; --puff-h: 145px; }
-.indra-cloud-puff--2 { --puff-x: 56%; --puff-y: 16%; --puff-w: 480px; --puff-h: 160px; }
-.indra-cloud-puff--3 { --puff-x: 24%; --puff-y: 44%; --puff-w: 390px; --puff-h: 135px; }
-.indra-cloud-puff--4 { --puff-x: 72%; --puff-y: 52%; --puff-w: 430px; --puff-h: 150px; }
-.indra-cloud-puff--5 { --puff-x: -4%; --puff-y: 72%; --puff-w: 460px; --puff-h: 155px; }
-.indra-cloud-puff--6 { --puff-x: 42%; --puff-y: 78%; --puff-w: 500px; --puff-h: 165px; }
 
 #indraCloudCanvas,
 .indra-cloud-canvas {
     position: absolute;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
     display: block;
     pointer-events: none;
 }
 
+#indraWeatherFxCanvas,
+.indra-weather-fx-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+/* Bottom-Anchored Cozy House & Skyline Horizon Scene */
+.indra-horizon-scene {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: clamp(148px, 24vh, 250px);
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: var(--indra-horizon-opacity, 0.96);
+    transition: opacity 0.6s ease, filter 0.6s ease;
+}
+
+.indra-horizon-scene::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6%;
+    transform: translateX(-50%);
+    width: min(560px, 92vw);
+    height: 88%;
+    background: radial-gradient(
+        ellipse at 50% 72%,
+        var(--indra-house-glow-color, rgba(251, 191, 36, 0.26)) 0%,
+        rgba(245, 158, 11, 0.08) 46%,
+        transparent 74%
+    );
+    filter: blur(18px);
+    opacity: var(--indra-house-aura-opacity, 0.9);
+    pointer-events: none;
+}
+
+.indra-horizon-mist {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        var(--indra-horizon-mist-top, rgba(14, 34, 61, 0.16)) 46%,
+        var(--indra-horizon-mist-bottom, rgba(6, 15, 29, 0.56)) 100%
+    );
+    pointer-events: none;
+    animation: indra-mist-drift 16s ease-in-out infinite;
+}
+
+.indra-horizon-svg {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: block;
+    shape-rendering: geometricPrecision;
+}
+
+.indra-horizon-city {
+    transition: opacity 0.5s ease;
+}
+
+[data-theme="light"] .indra-horizon-city,
+html.light .indra-horizon-city,
+body.light .indra-horizon-city {
+    opacity: 0.72;
+}
+
+.indra-house-glow {
+    opacity: var(--indra-house-glow-opacity, 0.96);
+    animation: indra-house-pulse 5.2s ease-in-out infinite;
+    will-change: opacity, filter;
+}
+
+.indra-house-aura,
+.indra-ground-reflection {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: indra-aura-breathe 5.2s ease-in-out infinite;
+    filter: none;
+}
+
+.indra-smoke-wisp {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: indra-smoke-rise 6.8s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.indra-smoke-wisp--1 {
+    animation-duration: 6.8s;
+    animation-delay: 0s;
+}
+
+.indra-smoke-wisp--2 {
+    animation-duration: 7.6s;
+    animation-delay: -3.2s;
+}
+
+.indra-smoke-wisp--3 {
+    animation-duration: 5.8s;
+    animation-delay: -1.8s;
+}
+
+.indra-horizon-trees {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: indra-trees-sway var(--indra-trees-sway-duration, 7.5s) ease-in-out infinite;
+    will-change: transform;
+}
+
+.indra-horizon-trees--right {
+    animation-delay: -2.4s;
+}
+
+.indra-horizon-trees--yard {
+    animation-delay: -4.1s;
+    animation-duration: calc(var(--indra-trees-sway-duration, 7.5s) * 0.88);
+}
+
+@media (max-width: 900px) {
+    .indra-horizon-scene {
+        height: clamp(128px, 20vh, 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    .indra-horizon-scene {
+        height: clamp(110px, 18vh, 160px);
+    }
+}
+
 /* Keep page content cleanly layered above #indraSkyBackdrop without trapping fixed sidebars */
+body.indra-has-sky {
+    background: transparent;
+    background-image: none;
+}
+
 body.indra-has-sky .main-content,
 body.indra-has-sky .content,
+body.indra-has-sky .hero-page-shell,
 body.indra-has-sky .hero-main,
 body.indra-has-sky .hero-header,
 body.indra-has-sky .hero-topbar,
+body.indra-has-sky .hero-footer,
 body.indra-has-sky .indra-main,
 body.indra-has-sky .indra-topbar {
     position: relative;
     z-index: 1;
+}
+
+body.indra-has-sky .main-content {
+    padding-bottom: clamp(88px, 12vh, 136px);
 }
 
 /* --------------------------------------------------------------------------
@@ -1455,10 +1610,13 @@ body.indra-has-sky .indra-topbar {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .indra-cloud-plane--far,
-    .indra-cloud-plane--mid,
-    .indra-cloud-plane--near,
     .indra-sky-glow,
+    .indra-horizon-mist,
+    .indra-house-glow,
+    .indra-house-aura,
+    .indra-ground-reflection,
+    .indra-smoke-wisp,
+    .indra-horizon-trees,
     .indra-toast,
     .indra-wx-svg--animated svg {
         animation: none;

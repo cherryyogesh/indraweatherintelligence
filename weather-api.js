@@ -2002,18 +2002,35 @@
     const skyState = {
         mounted: false,
         mood: 'day',
+        renderer: null,
         rafId: null,
         canvas: null,
+        gl: null,
+        glProgram: null,
+        glBuffer: null,
+        glUniforms: null,
         ctx: null,
+        fxCanvas: null,
+        fxCtx: null,
         width: 0,
         height: 0,
+        dpr: 1,
+        fxDpr: 1,
+        sprites: [],
+        spritePaletteKey: '',
         clouds: [],
         stars: [],
         drops: [],
         lightningAlpha: 0,
+        lightningX: 0.65,
+        lightningY: 0.72,
         nextFlashAt: 0,
         lastTs: 0,
-        weatherBound: false
+        elapsed: 12.5,
+        uniforms: null,
+        reducedMotion: false,
+        weatherBound: false,
+        listenersBound: false
     };
 
     function resolveSkyMood(weatherData) {
@@ -2030,171 +2047,1143 @@
         return 'day';
     }
 
-    function initSkyParticles(width, height) {
-        const w = Math.max(width || 1280, 320);
-        const h = Math.max(height || 720, 400);
+    function isSkyLightTheme() {
+        if (typeof document === 'undefined') return false;
+        const root = document.documentElement;
+        const body = document.body;
+        return Boolean(
+            (root && (root.getAttribute('data-theme') === 'light' || root.classList.contains('light'))) ||
+            (body && (body.getAttribute('data-theme') === 'light' || body.classList.contains('light')))
+        );
+    }
 
-        skyState.clouds = Array.from({ length: 16 }, (_, idx) => {
-            const z = 0.22 + (idx / 15) * 0.78; // Depth layer 0.22 -> 1.0
-            const baseScale = (w < 640 ? 0.65 : 1) * (0.65 + z * 0.95);
+    function getSkyShaderParams(mood, isLightTheme) {
+        if (mood === 'storm') {
+            return isLightTheme
+                ? {
+                    coverage: 0.86,
+                    density: 2.15,
+                    cirrus: 0.24,
+                    sunPos: [0.76, 0.82],
+                    sunIntensity: 0.24,
+                    windSpeed: 2.05,
+                    opacityScale: 0.94,
+                    topColor: [0.85, 0.89, 0.95],
+                    bottomColor: [0.30, 0.39, 0.52],
+                    sunColor: [0.76, 0.84, 0.96],
+                    hazeColor: [0.58, 0.67, 0.78]
+                }
+                : {
+                    coverage: 0.86,
+                    density: 2.25,
+                    cirrus: 0.22,
+                    sunPos: [0.76, 0.82],
+                    sunIntensity: 0.20,
+                    windSpeed: 2.05,
+                    opacityScale: 0.95,
+                    topColor: [0.52, 0.59, 0.72],
+                    bottomColor: [0.05, 0.08, 0.17],
+                    sunColor: [0.62, 0.72, 0.96],
+                    hazeColor: [0.04, 0.08, 0.16]
+                };
+        }
+        if (mood === 'rain') {
+            return isLightTheme
+                ? {
+                    coverage: 0.78,
+                    density: 1.80,
+                    cirrus: 0.30,
+                    sunPos: [0.78, 0.84],
+                    sunIntensity: 0.30,
+                    windSpeed: 1.55,
+                    opacityScale: 0.92,
+                    topColor: [0.93, 0.96, 0.99],
+                    bottomColor: [0.42, 0.53, 0.66],
+                    sunColor: [0.84, 0.91, 0.98],
+                    hazeColor: [0.68, 0.78, 0.89]
+                }
+                : {
+                    coverage: 0.78,
+                    density: 1.88,
+                    cirrus: 0.28,
+                    sunPos: [0.78, 0.84],
+                    sunIntensity: 0.28,
+                    windSpeed: 1.55,
+                    opacityScale: 0.92,
+                    topColor: [0.66, 0.75, 0.86],
+                    bottomColor: [0.08, 0.16, 0.27],
+                    sunColor: [0.64, 0.80, 0.96],
+                    hazeColor: [0.07, 0.17, 0.29]
+                };
+        }
+        if (mood === 'cloudy') {
+            return isLightTheme
+                ? {
+                    coverage: 0.69,
+                    density: 1.52,
+                    cirrus: 0.54,
+                    sunPos: [0.80, 0.84],
+                    sunIntensity: 0.46,
+                    windSpeed: 1.15,
+                    opacityScale: 0.92,
+                    topColor: [0.99, 0.99, 1.0],
+                    bottomColor: [0.56, 0.65, 0.76],
+                    sunColor: [0.95, 0.97, 1.0],
+                    hazeColor: [0.78, 0.84, 0.92]
+                }
+                : {
+                    coverage: 0.69,
+                    density: 1.58,
+                    cirrus: 0.52,
+                    sunPos: [0.80, 0.84],
+                    sunIntensity: 0.44,
+                    windSpeed: 1.15,
+                    opacityScale: 0.90,
+                    topColor: [0.86, 0.90, 0.95],
+                    bottomColor: [0.18, 0.27, 0.40],
+                    sunColor: [0.84, 0.89, 0.96],
+                    hazeColor: [0.11, 0.19, 0.31]
+                };
+        }
+        if (mood === 'night') {
+            return isLightTheme
+                ? {
+                    coverage: 0.38,
+                    density: 1.10,
+                    cirrus: 0.36,
+                    sunPos: [0.82, 0.84],
+                    sunIntensity: 0.58,
+                    windSpeed: 0.75,
+                    opacityScale: 0.88,
+                    topColor: [0.95, 0.97, 1.0],
+                    bottomColor: [0.52, 0.60, 0.82],
+                    sunColor: [0.84, 0.88, 1.0],
+                    hazeColor: [0.76, 0.84, 0.94]
+                }
+                : {
+                    coverage: 0.36,
+                    density: 1.08,
+                    cirrus: 0.34,
+                    sunPos: [0.82, 0.84],
+                    sunIntensity: 0.56,
+                    windSpeed: 0.75,
+                    opacityScale: 0.84,
+                    topColor: [0.76, 0.84, 0.98],
+                    bottomColor: [0.06, 0.11, 0.24],
+                    sunColor: [0.78, 0.85, 1.0],
+                    hazeColor: [0.04, 0.09, 0.20]
+                };
+        }
+        // Default: day
+        return isLightTheme
+            ? {
+                coverage: 0.45,
+                density: 1.24,
+                cirrus: 0.50,
+                sunPos: [0.82, 0.85],
+                sunIntensity: 1.0,
+                windSpeed: 1.0,
+                opacityScale: 0.95,
+                topColor: [1.0, 1.0, 1.0],
+                bottomColor: [0.58, 0.72, 0.87],
+                sunColor: [1.0, 0.93, 0.72],
+                hazeColor: [0.82, 0.91, 0.99]
+            }
+            : {
+                coverage: 0.44,
+                density: 1.26,
+                cirrus: 0.48,
+                sunPos: [0.82, 0.85],
+                sunIntensity: 0.95,
+                windSpeed: 1.0,
+                opacityScale: 0.88,
+                topColor: [0.97, 0.98, 1.0],
+                bottomColor: [0.16, 0.30, 0.48],
+                sunColor: [1.0, 0.92, 0.70],
+                hazeColor: [0.07, 0.22, 0.38]
+            };
+    }
+
+    function cloneShaderParams(p) {
+        return {
+            coverage: p.coverage,
+            density: p.density,
+            cirrus: p.cirrus,
+            sunPos: [p.sunPos[0], p.sunPos[1]],
+            sunIntensity: p.sunIntensity,
+            windSpeed: p.windSpeed,
+            opacityScale: p.opacityScale,
+            topColor: [p.topColor[0], p.topColor[1], p.topColor[2]],
+            bottomColor: [p.bottomColor[0], p.bottomColor[1], p.bottomColor[2]],
+            sunColor: [p.sunColor[0], p.sunColor[1], p.sunColor[2]],
+            hazeColor: [p.hazeColor[0], p.hazeColor[1], p.hazeColor[2]]
+        };
+    }
+
+    function lerpScalar(a, b, k) {
+        return a + (b - a) * k;
+    }
+
+    function lerpVec3(cur, tgt, k) {
+        cur[0] = lerpScalar(cur[0], tgt[0], k);
+        cur[1] = lerpScalar(cur[1], tgt[1], k);
+        cur[2] = lerpScalar(cur[2], tgt[2], k);
+    }
+
+    function stepSkyUniforms(target, dt, snap) {
+        if (!skyState.uniforms || snap) {
+            skyState.uniforms = cloneShaderParams(target);
+            return skyState.uniforms;
+        }
+        const k = 1 - Math.exp(-Math.max(dt, 0.001) * 2.6);
+        const u = skyState.uniforms;
+        u.coverage = lerpScalar(u.coverage, target.coverage, k);
+        u.density = lerpScalar(u.density, target.density, k);
+        u.cirrus = lerpScalar(u.cirrus, target.cirrus, k);
+        u.sunPos[0] = lerpScalar(u.sunPos[0], target.sunPos[0], k);
+        u.sunPos[1] = lerpScalar(u.sunPos[1], target.sunPos[1], k);
+        u.sunIntensity = lerpScalar(u.sunIntensity, target.sunIntensity, k);
+        u.windSpeed = lerpScalar(u.windSpeed, target.windSpeed, k);
+        u.opacityScale = lerpScalar(u.opacityScale, target.opacityScale, k);
+        lerpVec3(u.topColor, target.topColor, k);
+        lerpVec3(u.bottomColor, target.bottomColor, k);
+        lerpVec3(u.sunColor, target.sunColor, k);
+        lerpVec3(u.hazeColor, target.hazeColor, k);
+        return u;
+    }
+
+    const SKY_VERTEX_SHADER = `
+        attribute vec2 a_pos;
+        void main() {
+            gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+    `;
+
+    const SKY_FRAGMENT_SHADER = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
+        precision highp float;
+        #else
+        precision mediump float;
+        #endif
+
+        uniform vec2 u_resolution;
+        uniform float u_time;
+        uniform float u_coverage;
+        uniform float u_density;
+        uniform float u_cirrus;
+        uniform vec2 u_sunPos;
+        uniform float u_sunIntensity;
+        uniform float u_windSpeed;
+        uniform float u_opacityScale;
+        uniform float u_flash;
+        uniform vec2 u_flashPos;
+        uniform vec3 u_topColor;
+        uniform vec3 u_bottomColor;
+        uniform vec3 u_sunColor;
+        uniform vec3 u_hazeColor;
+
+        const mat2 ROT2 = mat2(0.80, -0.60, 0.60, 0.80);
+
+        float hash13(vec3 p3) {
+            p3 = fract(p3 * 0.1031);
+            p3 += dot(p3, p3.zyx + 31.32);
+            return fract((p3.x + p3.y) * p3.z);
+        }
+
+        float noise3(vec3 x) {
+            vec3 i = floor(x);
+            vec3 f = fract(x);
+            vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+            float n000 = hash13(i + vec3(0.0, 0.0, 0.0));
+            float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
+            float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
+            float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
+            float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
+            float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
+            float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
+            float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
+
+            float nx00 = mix(n000, n100, u.x);
+            float nx10 = mix(n010, n110, u.x);
+            float nx01 = mix(n001, n101, u.x);
+            float nx11 = mix(n011, n111, u.x);
+
+            float nxy0 = mix(nx00, nx10, u.y);
+            float nxy1 = mix(nx01, nx11, u.y);
+            return mix(nxy0, nxy1, u.z);
+        }
+
+        float fbm5(vec3 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 5; i++) {
+                v += a * noise3(p);
+                p.xy = ROT2 * p.xy * 2.02;
+                p.z = p.z * 2.01 + 13.7;
+                a *= 0.5;
+            }
+            return v;
+        }
+
+        float billowFbm6(vec3 p) {
+            float v = 0.0;
+            float a = 0.5;
+            float w = 1.0;
+            for (int i = 0; i < 6; i++) {
+                float n = noise3(p);
+                float billow = 1.0 - abs(n * 2.0 - 1.0);
+                float oct = mix(n, billow * billow, 0.48);
+                v += a * oct * w;
+                w = clamp(oct * 1.42, 0.35, 1.0);
+                p.xy = ROT2 * p.xy * 2.04;
+                p.z = p.z * 2.03 + 17.1;
+                a *= 0.5;
+            }
+            return v;
+        }
+
+        float cumulusDensity(vec2 p, float t) {
+            vec3 p3 = vec3(p * 0.42, t * 0.022);
+            vec2 warp = vec2(
+                fbm5(p3),
+                fbm5(p3 + vec3(5.2, 1.3, 3.7))
+            );
+            float macro = fbm5(vec3((p + warp * 0.68) * 0.27, t * 0.012));
+            float detail = billowFbm6(vec3((p + warp * 0.94) * 0.62, t * 0.026));
+            float raw = mix(macro, detail, 0.56);
+            float threshold = mix(0.68, 0.24, clamp(u_coverage, 0.0, 1.0));
+            float dens = smoothstep(threshold, threshold + 0.30, raw);
+            dens *= smoothstep(0.18, 0.78, detail + 0.16);
+            return clamp(dens, 0.0, 1.0);
+        }
+
+        void main() {
+            vec2 res = max(u_resolution, vec2(1.0));
+            vec2 uv = gl_FragCoord.xy / res;
+            float aspect = res.x / res.y;
+            float t = u_time;
+
+            float elev = max(uv.y - 0.04, 0.02);
+
+            // Layer 1: High altitude wispy cirrus (perspective sky plane)
+            float zCirrus = 1.38 / (elev + 0.22);
+            vec2 pCirrus = vec2((uv.x - 0.5) * aspect * zCirrus, zCirrus * 0.72);
+            pCirrus += vec2(t * 0.028 * u_windSpeed, t * 0.008 * u_windSpeed);
+            vec2 qCirrus = vec2(
+                fbm5(vec3(pCirrus * 0.38, t * 0.014)),
+                fbm5(vec3(pCirrus * 0.38 + vec2(4.3, 1.9), t * 0.014 + 2.1))
+            );
+            float cirrusField = fbm5(vec3((pCirrus + qCirrus * 0.85) * vec2(0.54, 1.28), t * 0.018));
+            float cirrusMask = smoothstep(0.50, 0.83, cirrusField) * u_cirrus;
+
+            // Layer 2: Sculpted mid/lower cumulus banks (perspective sky plane)
+            float zCumulus = 0.94 / (elev + 0.17);
+            vec2 pCum = vec2((uv.x - 0.5) * aspect * zCumulus, zCumulus * 0.78);
+            pCum += vec2(t * 0.018 * u_windSpeed, t * 0.005 * u_windSpeed);
+
+            float dCum = cumulusDensity(pCum, t);
+
+            // Directional sun/moon lighting + self-shadowing
+            vec2 sunVec = u_sunPos - uv;
+            float sunDist = length(vec2(sunVec.x * aspect, sunVec.y));
+            vec2 sunDir2 = normalize(sunVec + vec2(0.0001));
+            vec2 lightStep = vec2(sunDir2.x * 0.22, -sunDir2.y * 0.14 + 0.08);
+            float dShadow1 = cumulusDensity(pCum + lightStep * 0.60, t);
+            float dShadow2 = cumulusDensity(pCum + lightStep * 1.35, t);
+
+            // Beer-Lambert optical depth & powder silver-lining
+            float opticalDepth = dCum * u_density * 2.15;
+            float transmittance = exp(-opticalDepth);
+            float cumAlpha = 1.0 - transmittance;
+
+            float shadowDepth = (dShadow1 * 0.60 + dShadow2 * 0.40) * u_density * 2.20;
+            float beer = exp(-shadowDepth * 1.45);
+            float powder = 1.0 - exp(-opticalDepth * 2.10);
+            float directLight = clamp(beer * mix(0.65, 1.35, powder), 0.0, 1.25);
+
+            // Henyey-Greenstein forward scattering phase
+            float cosTheta = clamp(1.0 - sunDist * 1.15, -1.0, 1.0);
+            float g = 0.66;
+            float hg = (1.0 - g * g) / (4.0 * 3.14159265 * pow(max(1.0 + g * g - 2.0 * g * cosTheta, 0.05), 1.5));
+            float silverLining = clamp(hg * 0.52, 0.0, 1.40) * (1.0 - cumAlpha * 0.55) * u_sunIntensity;
+
+            float topFactor = clamp(directLight * 0.78 + 0.18 * (1.0 - dCum), 0.0, 1.0);
+            vec3 cumCol = mix(u_bottomColor, u_topColor, topFactor);
+            cumCol += u_sunColor * silverLining * (0.45 + 0.55 * directLight);
+
+            // Storm internal lightning illumination
+            if (u_flash > 0.002) {
+                float fDist = length(vec2((uv.x - u_flashPos.x) * aspect, uv.y - u_flashPos.y));
+                float flashGlow = exp(-fDist * 3.2) * u_flash * (0.35 + 0.95 * dCum);
+                cumCol += vec3(0.78, 0.90, 1.0) * flashGlow * 1.35;
+            }
+
+            // Celestial Mie halo (softly occluded by thick cumulus)
+            float sunGlow = (exp(-sunDist * 4.5) * 0.40 + exp(-sunDist * 14.0) * 0.55) * u_sunIntensity * (1.0 - cumAlpha * 0.78);
+            float cirrusAlpha = cirrusMask * (0.46 + 0.24 * u_sunIntensity) * (1.0 - cumAlpha * 0.85);
+            vec3 cirrusCol = mix(u_topColor, u_sunColor, 0.24 * u_sunIntensity + 0.32 * silverLining);
+
+            // Horizon aerial perspective fade so clouds tuck cleanly behind bottom house skyline
+            float horizonFade = smoothstep(0.03, 0.27, uv.y);
+            float aerialMix = (1.0 - smoothstep(0.08, 0.42, uv.y)) * 0.58;
+            cumCol = mix(cumCol, u_hazeColor, aerialMix);
+            cirrusCol = mix(cirrusCol, u_hazeColor, aerialMix * 0.70);
+
+            float gA = clamp(sunGlow * smoothstep(0.05, 0.30, uv.y), 0.0, 0.65);
+            float cA = clamp(cirrusAlpha * horizonFade * u_opacityScale, 0.0, 0.84);
+            float mA = clamp(cumAlpha * horizonFade * u_opacityScale, 0.0, 0.96);
+
+            vec3 accumRgb = u_sunColor * gA;
+            float accumA = gA;
+
+            accumRgb = cirrusCol * cA + accumRgb * (1.0 - cA);
+            accumA = cA + accumA * (1.0 - cA);
+
+            accumRgb = cumCol * mA + accumRgb * (1.0 - mA);
+            accumA = mA + accumA * (1.0 - mA);
+
+            gl_FragColor = vec4(clamp(accumRgb, 0.0, 1.0), clamp(accumA, 0.0, 1.0));
+        }
+    `;
+
+    function compileWebGLShader(gl, type, source) {
+        const shader = gl.createShader(type);
+        if (!shader) return null;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            gl.deleteShader(shader);
+            return null;
+        }
+        return shader;
+    }
+
+    function initWebGLSky(canvas) {
+        if (!canvas || typeof canvas.getContext !== 'function') return null;
+        const attrs = {
+            alpha: true,
+            antialias: false,
+            depth: false,
+            stencil: false,
+            premultipliedAlpha: true,
+            powerPreference: 'high-performance'
+        };
+
+        let rendererName = 'webgl2';
+        let gl = canvas.getContext('webgl2', attrs);
+        if (!gl) {
+            rendererName = 'webgl';
+            gl = canvas.getContext('webgl', attrs) || canvas.getContext('experimental-webgl', attrs);
+        }
+        if (!gl) return null;
+
+        const vs = compileWebGLShader(gl, gl.VERTEX_SHADER, SKY_VERTEX_SHADER);
+        const fs = compileWebGLShader(gl, gl.FRAGMENT_SHADER, SKY_FRAGMENT_SHADER);
+        if (!vs || !fs) {
+            if (vs) gl.deleteShader(vs);
+            if (fs) gl.deleteShader(fs);
+            return null;
+        }
+
+        const program = gl.createProgram();
+        if (!program) {
+            gl.deleteShader(vs);
+            gl.deleteShader(fs);
+            return null;
+        }
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            gl.deleteProgram(program);
+            return null;
+        }
+
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+        const posLoc = gl.getAttribLocation(program, 'a_pos');
+        if (posLoc >= 0) {
+            gl.enableVertexAttribArray(posLoc);
+            gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+        }
+
+        const uniforms = {
+            u_resolution: gl.getUniformLocation(program, 'u_resolution'),
+            u_time: gl.getUniformLocation(program, 'u_time'),
+            u_coverage: gl.getUniformLocation(program, 'u_coverage'),
+            u_density: gl.getUniformLocation(program, 'u_density'),
+            u_cirrus: gl.getUniformLocation(program, 'u_cirrus'),
+            u_sunPos: gl.getUniformLocation(program, 'u_sunPos'),
+            u_sunIntensity: gl.getUniformLocation(program, 'u_sunIntensity'),
+            u_windSpeed: gl.getUniformLocation(program, 'u_windSpeed'),
+            u_opacityScale: gl.getUniformLocation(program, 'u_opacityScale'),
+            u_flash: gl.getUniformLocation(program, 'u_flash'),
+            u_flashPos: gl.getUniformLocation(program, 'u_flashPos'),
+            u_topColor: gl.getUniformLocation(program, 'u_topColor'),
+            u_bottomColor: gl.getUniformLocation(program, 'u_bottomColor'),
+            u_sunColor: gl.getUniformLocation(program, 'u_sunColor'),
+            u_hazeColor: gl.getUniformLocation(program, 'u_hazeColor')
+        };
+
+        return { rendererName, gl, program, buffer, uniforms };
+    }
+
+    // --- Procedural fBm Canvas2D Sprite Fallback (zero arc() cloud puffs) ---
+    function hash2D(ix, iy, seed) {
+        let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 1442695041);
+        h = (h ^ (h >>> 13)) | 0;
+        h = Math.imul(h, 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    }
+
+    function valueNoise2D(x, y, seed) {
+        const ix = Math.floor(x);
+        const iy = Math.floor(y);
+        const fx = x - ix;
+        const fy = y - iy;
+        const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
+        const uy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+
+        const n00 = hash2D(ix, iy, seed);
+        const n10 = hash2D(ix + 1, iy, seed);
+        const n01 = hash2D(ix, iy + 1, seed);
+        const n11 = hash2D(ix + 1, iy + 1, seed);
+
+        const nx0 = n00 + (n10 - n00) * ux;
+        const nx1 = n01 + (n11 - n01) * ux;
+        return nx0 + (nx1 - nx0) * uy;
+    }
+
+    function fbm2D(x, y, seed, octaves = 5) {
+        let sum = 0;
+        let amp = 0.5;
+        let px = x;
+        let py = y;
+        for (let i = 0; i < octaves; i++) {
+            sum += amp * valueNoise2D(px, py, seed + i * 31);
+            const rx = px * 0.80 - py * 0.60;
+            const ry = px * 0.60 + py * 0.80;
+            px = rx * 2.03 + 11.3;
+            py = ry * 2.03 + 7.1;
+            amp *= 0.5;
+        }
+        return sum;
+    }
+
+    function sampleSpriteCloudDensity(nx, ny, variant, seed) {
+        const qx = fbm2D(nx * 2.4 + 1.2, ny * 2.4 + 0.7, seed + 17, 3) - 0.5;
+        const qy = fbm2D(nx * 2.4 + 5.8, ny * 2.4 + 3.4, seed + 53, 3) - 0.5;
+        const wx = nx + qx * 0.24;
+        const wy = ny + qy * 0.20;
+
+        let envelope;
+        if (variant === 3) {
+            // High wispy cirrus sheet
+            const dx = (wx - 0.5) / 0.44;
+            const dy = (wy - 0.5) / 0.28;
+            envelope = Math.max(0, 1 - (dx * dx + dy * dy));
+            const streak = fbm2D(wx * 3.6, wy * 8.2, seed + 97, 5);
+            const raw = envelope * 0.72 + streak * 0.48 - 0.34;
+            return Math.max(0, Math.min(1, raw * 1.65));
+        }
+
+        // Sculpted cumulus bank envelope: broader flat base around ny~0.64, towering billows above
+        const peakShift = variant === 0 ? -0.05 : (variant === 1 ? 0.06 : 0.0);
+        const dx = (wx - (0.5 + peakShift)) / 0.41;
+        const vertScale = wy < 0.62 ? 0.42 : 0.24;
+        const dy = (wy - 0.60) / vertScale;
+        const radial = dx * dx + dy * dy;
+        envelope = Math.max(0, 1 - radial);
+
+        const baseFbm = fbm2D(wx * 3.8, wy * 4.2, seed, 5);
+        const billowRaw = valueNoise2D(wx * 7.6 + qx, wy * 7.6 + qy, seed + 131);
+        const billow = 1 - Math.abs(billowRaw * 2 - 1);
+        const detail = baseFbm * 0.68 + billow * billow * 0.32;
+
+        const density = (envelope * 0.78 + detail * 0.52) - 0.40;
+        return Math.max(0, Math.min(1, density * 1.9));
+    }
+
+    function buildProceduralCloudSprites() {
+        if (skyState.sprites.length === 4) return skyState.sprites;
+        const specs = [
+            { width: 288, height: 160, variant: 0, seed: 101 },
+            { width: 288, height: 160, variant: 1, seed: 263 },
+            { width: 288, height: 160, variant: 2, seed: 419 },
+            { width: 320, height: 128, variant: 3, seed: 607 }
+        ];
+
+        skyState.sprites = specs.map((spec) => {
+            const total = spec.width * spec.height;
+            const alphaField = new Uint8Array(total);
+            const lightField = new Uint8Array(total);
+
+            for (let py = 0; py < spec.height; py++) {
+                const ny = py / (spec.height - 1);
+                // Smooth edge fade to guarantee zero rectangular sprite clipping
+                const edgeY = Math.min(1, Math.min(ny, 1 - ny) * 8.0);
+                for (let px = 0; px < spec.width; px++) {
+                    const nx = px / (spec.width - 1);
+                    const edgeX = Math.min(1, Math.min(nx, 1 - nx) * 8.0);
+                    const edgeFade = edgeX * edgeY;
+
+                    const d = sampleSpriteCloudDensity(nx, ny, spec.variant, spec.seed) * edgeFade;
+                    const idx = py * spec.width + px;
+                    if (d <= 0.004) {
+                        alphaField[idx] = 0;
+                        lightField[idx] = 128;
+                        continue;
+                    }
+
+                    // Directional top-right light scattering & Beer-Lambert optical depth
+                    const dSun = sampleSpriteCloudDensity(nx + 0.032, ny - 0.055, spec.variant, spec.seed);
+                    const shadow = Math.exp(-Math.max(dSun - d * 0.25, 0) * 2.5);
+                    const powder = 1 - Math.exp(-d * 2.6);
+                    const topBias = Math.max(0, 1 - ny * 1.05);
+                    const light = Math.max(0, Math.min(1, shadow * 0.62 * (0.65 + 0.35 * powder) + topBias * 0.38));
+
+                    const alpha = 1 - Math.exp(-d * 2.35);
+                    alphaField[idx] = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+                    lightField[idx] = Math.round(light * 255);
+                }
+            }
+
+            let offCanvas = null;
+            let offCtx = null;
+            let imgData = null;
+            if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+                offCanvas = document.createElement('canvas');
+                offCanvas.width = spec.width;
+                offCanvas.height = spec.height;
+                offCtx = offCanvas.getContext ? offCanvas.getContext('2d') : null;
+                if (offCtx && typeof offCtx.createImageData === 'function') {
+                    imgData = offCtx.createImageData(spec.width, spec.height);
+                }
+            }
+
             return {
-                x: ((idx * 173) % (w + 420)) - 210,
-                y: (0.06 + ((idx * 0.137) % 0.62)) * h,
-                z,
-                scale: baseScale,
-                speed: 7 + z * 20, // 4D parallax speed
-                phase: idx * 0.85,
-                puffs: [
-                    { dx: -52, dy: 8, r: 44 },
-                    { dx: -12, dy: -14, r: 58 },
-                    { dx: 34, dy: -4, r: 48 },
-                    { dx: 68, dy: 12, r: 36 },
-                    { dx: 10, dy: 14, r: 42 }
-                ]
+                width: spec.width,
+                height: spec.height,
+                variant: spec.variant,
+                alphaField,
+                lightField,
+                canvas: offCanvas,
+                ctx: offCtx,
+                imgData
             };
         });
 
-        skyState.stars = Array.from({ length: 55 }, (_, i) => ({
+        skyState.spritePaletteKey = '';
+        return skyState.sprites;
+    }
+
+    function recolorCloudSprites(mood, isLightTheme, params) {
+        const key = `${mood}:${isLightTheme ? 'light' : 'dark'}`;
+        if (skyState.spritePaletteKey === key) return;
+        skyState.spritePaletteKey = key;
+
+        const sprites = buildProceduralCloudSprites();
+        const top = params.topColor;
+        const bot = params.bottomColor;
+        const sun = params.sunColor;
+        const densityBoost = Math.max(0.75, Math.min(1.25, params.density * 0.72));
+
+        for (const sp of sprites) {
+            if (!sp.imgData || !sp.ctx) continue;
+            const data = sp.imgData.data;
+            const len = sp.alphaField.length;
+            const isCirrus = sp.variant === 3;
+            const layerMult = isCirrus ? Math.max(0.25, params.cirrus * 1.35) : densityBoost;
+
+            for (let i = 0; i < len; i++) {
+                const aRaw = sp.alphaField[i];
+                if (aRaw === 0) {
+                    const o = i * 4;
+                    data[o] = 0;
+                    data[o + 1] = 0;
+                    data[o + 2] = 0;
+                    data[o + 3] = 0;
+                    continue;
+                }
+                const l = sp.lightField[i] / 255;
+                const silver = Math.pow(l, 2.4) * 0.25 * params.sunIntensity;
+                const r = Math.min(255, Math.round((bot[0] + (top[0] - bot[0]) * l + sun[0] * silver) * 255));
+                const g = Math.min(255, Math.round((bot[1] + (top[1] - bot[1]) * l + sun[1] * silver) * 255));
+                const b = Math.min(255, Math.round((bot[2] + (top[2] - bot[2]) * l + sun[2] * silver) * 255));
+                const a = Math.min(255, Math.round(aRaw * layerMult * params.opacityScale));
+
+                const o = i * 4;
+                data[o] = r;
+                data[o + 1] = g;
+                data[o + 2] = b;
+                data[o + 3] = a;
+            }
+            if (typeof sp.ctx.putImageData === 'function') {
+                sp.ctx.putImageData(sp.imgData, 0, 0);
+            }
+        }
+    }
+
+    function initSkyParticles(width, height) {
+        const w = Math.max(width || 1280, 320);
+        const h = Math.max(height || 720, 400);
+        const responsive = w < 640 ? 0.65 : (w < 1024 ? 0.85 : 1);
+
+        const cloudCount = 15;
+        skyState.clouds = Array.from({ length: cloudCount }, (_, idx) => {
+            const z = 0.18 + (idx / Math.max(cloudCount - 1, 1)) * 0.82;
+            const band = z < 0.45 ? 'far' : (z < 0.74 ? 'mid' : 'near');
+            // Include high cirrus sheet sprites in far/mid bands, sculpted cumulus in mid/near
+            const spriteIndex = band === 'far' && idx % 2 === 0 ? 3 : (idx % 3);
+            const scale = responsive * (0.72 + z * 1.15);
+            const drawW = (spriteIndex === 3 ? 420 : 340) * scale;
+            const drawH = (spriteIndex === 3 ? 135 : 185) * scale;
+            const yMin = band === 'far' ? 0.04 : (band === 'mid' ? 0.14 : 0.25);
+            const ySpan = band === 'far' ? 0.24 : (band === 'mid' ? 0.28 : 0.30);
+
+            return {
+                x: ((idx * 247) % (w + drawW)) - drawW * 0.5,
+                y: (yMin + (((idx * 0.37) % 1) * ySpan)) * h,
+                z,
+                band,
+                spriteIndex,
+                drawW,
+                drawH,
+                speed: (5.5 + z * 18.0) * (spriteIndex === 3 ? 1.28 : 1),
+                phase: idx * 0.9,
+                opacity: spriteIndex === 3 ? (0.45 + z * 0.35) : (0.58 + z * 0.38)
+            };
+        }).sort((a, b) => a.z - b.z);
+
+        skyState.stars = Array.from({ length: 76 }, (_, i) => ({
             x: ((i * 197.3) % 1) * w,
-            y: ((i * 71.7) % 0.65) * h,
-            r: 0.7 + (i % 3) * 0.55,
-            phase: i * 0.6
+            y: ((i * 71.7) % 0.64) * h,
+            size: i % 7 === 0 ? 2.1 : (i % 3 === 0 ? 1.5 : 1.0),
+            bright: i % 9 === 0,
+            phase: i * 0.63
         }));
 
-        skyState.drops = Array.from({ length: 85 }, (_, i) => ({
-            x: ((i * 97.1) % w),
-            y: ((i * 53.3) % h),
-            len: 12 + (i % 4) * 6,
-            speed: 420 + (i % 5) * 85,
-            alpha: 0.16 + (i % 3) * 0.08
-        }));
+        skyState.drops = Array.from({ length: 115 }, (_, i) => {
+            const depth = 0.42 + (i % 5) * 0.16;
+            return {
+                x: ((i * 97.1) % w),
+                y: ((i * 53.3) % h),
+                len: (12 + (i % 4) * 6) * depth,
+                speed: (410 + (i % 5) * 90) * (0.75 + depth * 0.35),
+                alpha: (0.14 + (i % 3) * 0.08) * depth,
+                width: 0.85 + depth * 0.55
+            };
+        });
     }
 
     function updateSkyMood(weatherData) {
         const mood = typeof weatherData === 'string' ? weatherData : resolveSkyMood(weatherData);
         skyState.mood = mood;
-        if (typeof document === 'undefined') return mood;
-        const backdrop = document.getElementById('indraSkyBackdrop');
-        if (!backdrop) return mood;
-        ['day', 'night', 'cloudy', 'rain', 'storm'].forEach((m) => {
-            backdrop.classList.toggle(`indra-sky--${m}`, m === mood);
-        });
+        if (typeof document !== 'undefined') {
+            const backdrop = document.getElementById('indraSkyBackdrop');
+            if (backdrop) {
+                ['day', 'night', 'cloudy', 'rain', 'storm'].forEach((m) => {
+                    backdrop.classList.toggle(`indra-sky--${m}`, m === mood);
+                });
+            }
+        }
+        if (skyState.mounted) {
+            drawSkyFrame(typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(), skyState.reducedMotion);
+        }
         return mood;
     }
 
-    function drawSkyFrame(nowMs, isStatic = false) {
-        const ctx = skyState.ctx;
-        const w = skyState.width;
-        const h = skyState.height;
-        if (!ctx || !w || !h) return;
-
-        const dt = skyState.lastTs ? Math.min((nowMs - skyState.lastTs) / 1000, 0.1) : 0.016;
-        skyState.lastTs = nowMs;
-        const t = nowMs * 0.001;
-        const mood = skyState.mood;
-        const isLightTheme = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
-
+    function drawCanvas2DFallback(ctx, w, h, t, dt, isStatic, mood, isLightTheme, params) {
         ctx.clearRect(0, 0, w, h);
 
-        // Atmospheric celestial glow
-        if (mood === 'day' || mood === 'cloudy') {
-            const sunX = w * 0.82;
-            const sunY = h * 0.16;
-            const sunR = Math.min(w, h) * 0.36;
-            const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, sunR);
-            sg.addColorStop(0, mood === 'day' ? 'rgba(254, 240, 138, 0.32)' : 'rgba(226, 232, 240, 0.18)');
-            sg.addColorStop(0.45, mood === 'day' ? 'rgba(253, 186, 116, 0.12)' : 'rgba(148, 163, 184, 0.06)');
-            sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = sg;
-            ctx.fillRect(0, 0, w, h);
-        } else if (mood === 'night') {
-            for (const s of skyState.stars) {
-                const twinkle = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
-                ctx.fillStyle = `rgba(226, 232, 240, ${twinkle.toFixed(2)})`;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            const moonX = w * 0.82;
-            const moonY = h * 0.17;
-            const mg = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, Math.min(w, h) * 0.26);
-            mg.addColorStop(0, 'rgba(191, 219, 254, 0.26)');
-            mg.addColorStop(1, 'rgba(59, 130, 246, 0)');
-            ctx.fillStyle = mg;
+        // Celestial sun / moon radial atmospheric glow
+        if (mood === 'day' || mood === 'cloudy' || mood === 'night') {
+            const cx = w * params.sunPos[0];
+            const cy = h * (1 - params.sunPos[1]);
+            const rad = Math.min(w, h) * (mood === 'night' ? 0.30 : 0.38);
+            const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+            const sc = params.sunColor;
+            const r = Math.round(sc[0] * 255);
+            const gr = Math.round(sc[1] * 255);
+            const b = Math.round(sc[2] * 255);
+            const a0 = (0.36 * params.sunIntensity).toFixed(3);
+            const a1 = (0.12 * params.sunIntensity).toFixed(3);
+            g.addColorStop(0, `rgba(${r}, ${gr}, ${b}, ${a0})`);
+            g.addColorStop(0.45, `rgba(${r}, ${gr}, ${b}, ${a1})`);
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
             ctx.fillRect(0, 0, w, h);
         }
 
-        // Volumetric 4D moving clouds (3D z-depth parallax + time breathing)
-        const cloudTopColor = mood === 'storm'
-            ? (isLightTheme ? 'rgba(148, 163, 184, 0.42)' : 'rgba(100, 116, 139, 0.34)')
-            : mood === 'rain'
-                ? (isLightTheme ? 'rgba(203, 213, 225, 0.55)' : 'rgba(148, 163, 184, 0.30)')
-                : mood === 'night'
-                    ? (isLightTheme ? 'rgba(203, 213, 225, 0.45)' : 'rgba(148, 163, 184, 0.18)')
-                    : (isLightTheme ? 'rgba(255, 255, 255, 0.68)' : 'rgba(226, 232, 240, 0.20)');
-
-        const cloudEdgeColor = mood === 'storm' || mood === 'rain'
-            ? 'rgba(51, 65, 85, 0)'
-            : 'rgba(148, 163, 184, 0)';
+        recolorCloudSprites(mood, isLightTheme, params);
+        const sprites = skyState.sprites;
+        const covBoost = Math.max(0.55, Math.min(1.15, 0.45 + params.coverage * 0.72));
 
         for (const c of skyState.clouds) {
             if (!isStatic) {
-                c.x += c.speed * dt;
-                if (c.x - 160 * c.scale > w) {
-                    c.x = -180 * c.scale;
+                c.x += c.speed * params.windSpeed * dt;
+                if (c.x > w + 40) {
+                    c.x = -c.drawW - 40;
                 }
             }
-            const floatY = Math.sin(t * 0.45 + c.phase) * (8 * c.z);
-            const depthPulse = 1 + Math.sin(t * 0.3 + c.phase) * 0.035;
-            const sc = c.scale * depthPulse;
-            const cy = c.y + floatY;
+            const sp = sprites[c.spriteIndex];
+            if (!sp || !sp.canvas) continue;
+            const floatY = Math.sin(t * 0.35 + c.phase) * (5 * c.z);
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, c.opacity * covBoost);
+            ctx.drawImage(sp.canvas, c.x, c.y + floatY, c.drawW, c.drawH);
+            ctx.restore();
+        }
+    }
 
-            for (const p of c.puffs) {
-                const px = c.x + p.dx * sc;
-                const py = cy + p.dy * sc;
-                const pr = p.r * sc;
-                const grad = ctx.createRadialGradient(px - pr * 0.15, py - pr * 0.25, pr * 0.12, px, py, pr);
-                grad.addColorStop(0, cloudTopColor);
-                grad.addColorStop(1, cloudEdgeColor);
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(px, py, pr, 0, Math.PI * 2);
-                ctx.fill();
+    function drawWeatherFxOverlay(fxCtx, w, h, t, dt, isStatic, mood, isLightTheme, params) {
+        if (!fxCtx || !w || !h) return;
+        fxCtx.clearRect(0, 0, w, h);
+
+        // Twinkling stars (night) using crisp pixel glints (no arc() puffs)
+        if (mood === 'night') {
+            for (const s of skyState.stars) {
+                const twinkle = 0.25 + 0.68 * (0.5 + 0.5 * Math.sin(t * 1.45 + s.phase));
+                const alpha = isLightTheme ? twinkle * 0.34 : twinkle;
+                fxCtx.fillStyle = isLightTheme
+                    ? `rgba(99, 102, 241, ${alpha.toFixed(2)})`
+                    : `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+                const half = s.size * 0.5;
+                fxCtx.fillRect(s.x - half, s.y - half, s.size, s.size);
+                if (s.bright && !isLightTheme) {
+                    fxCtx.fillStyle = `rgba(224, 242, 254, ${(alpha * 0.55).toFixed(2)})`;
+                    fxCtx.fillRect(s.x - s.size * 1.6, s.y - 0.45, s.size * 3.2, 0.9);
+                    fxCtx.fillRect(s.x - 0.45, s.y - s.size * 1.6, 0.9, s.size * 3.2);
+                }
             }
         }
 
-        // Rain & Storm streaks + subtle lightning shimmer
+        // Subtle atmospheric horizon haze blending clouds into bottom house skyline
+        const hz = params.hazeColor;
+        const hr = Math.round(hz[0] * 255);
+        const hg = Math.round(hz[1] * 255);
+        const hb = Math.round(hz[2] * 255);
+        const mistTop = h * 0.64;
+        const mistGrad = fxCtx.createLinearGradient(0, mistTop, 0, h);
+        mistGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        mistGrad.addColorStop(0.58, `rgba(${hr}, ${hg}, ${hb}, ${isLightTheme ? '0.24' : '0.32'})`);
+        mistGrad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, ${isLightTheme ? '0.46' : '0.58'})`);
+        fxCtx.fillStyle = mistGrad;
+        fxCtx.fillRect(0, mistTop, w, h - mistTop);
+
+        // Crisp diagonal rain streaks (rain & storm)
         if (mood === 'rain' || mood === 'storm') {
-            ctx.strokeStyle = isLightTheme ? 'rgba(56, 189, 248, 0.28)' : 'rgba(125, 211, 252, 0.24)';
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
+            const speedMult = mood === 'storm' ? 1.38 : 1.0;
+            const slant = mood === 'storm' ? 0.25 : 0.18;
+            fxCtx.lineCap = 'round';
             for (const d of skyState.drops) {
                 if (!isStatic) {
-                    d.y += d.speed * dt;
-                    d.x -= d.speed * 0.18 * dt;
+                    d.y += d.speed * speedMult * dt;
+                    d.x -= d.speed * speedMult * slant * dt;
                     if (d.y > h) {
                         d.y = -20;
                         d.x = (d.x + w) % w;
                     }
                     if (d.x < 0) d.x += w;
                 }
-                ctx.moveTo(d.x, d.y);
-                ctx.lineTo(d.x - d.len * 0.18, d.y + d.len);
+                fxCtx.strokeStyle = isLightTheme
+                    ? `rgba(37, 99, 235, ${d.alpha.toFixed(2)})`
+                    : `rgba(147, 197, 253, ${d.alpha.toFixed(2)})`;
+                fxCtx.lineWidth = d.width;
+                fxCtx.beginPath();
+                fxCtx.moveTo(d.x, d.y);
+                fxCtx.lineTo(d.x - d.len * slant, d.y + d.len);
+                fxCtx.stroke();
             }
-            ctx.stroke();
 
-            if (mood === 'storm' && !isStatic) {
-                if (nowMs > skyState.nextFlashAt) {
-                    skyState.lightningAlpha = 0.22;
-                    skyState.nextFlashAt = nowMs + 4200 + Math.random() * 5500;
-                }
-                if (skyState.lightningAlpha > 0.005) {
-                    ctx.fillStyle = `rgba(224, 242, 254, ${skyState.lightningAlpha.toFixed(3)})`;
-                    ctx.fillRect(0, 0, w, h);
-                    skyState.lightningAlpha *= 0.86;
-                }
+            if (mood === 'storm' && skyState.lightningAlpha > 0.005) {
+                const lx = w * skyState.lightningX;
+                const ly = h * (1 - skyState.lightningY);
+                const lg = fxCtx.createRadialGradient(lx, ly, 10, lx, ly, Math.max(w, h) * 0.68);
+                lg.addColorStop(0, `rgba(224, 242, 254, ${(skyState.lightningAlpha * 0.95).toFixed(3)})`);
+                lg.addColorStop(0.45, `rgba(186, 230, 253, ${(skyState.lightningAlpha * 0.36).toFixed(3)})`);
+                lg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                fxCtx.fillStyle = lg;
+                fxCtx.fillRect(0, 0, w, h);
             }
         }
+    }
+
+    function drawSkyFrame(nowMs, isStatic = false) {
+        const w = skyState.width;
+        const h = skyState.height;
+        if (!w || !h) return;
+
+        const dt = skyState.lastTs ? Math.min(Math.max((nowMs - skyState.lastTs) / 1000, 0), 0.1) : 0.016;
+        skyState.lastTs = nowMs;
+        if (!isStatic) {
+            skyState.elapsed += dt;
+        }
+        const t = skyState.elapsed;
+        const mood = skyState.mood;
+        const isLightTheme = isSkyLightTheme();
+
+        // Update storm lightning timer before both WebGL shader and 2D FX overlay render
+        if (mood === 'storm' && !isStatic) {
+            if (nowMs > skyState.nextFlashAt) {
+                skyState.lightningAlpha = 0.28;
+                skyState.lightningX = 0.22 + Math.random() * 0.56;
+                skyState.lightningY = 0.62 + Math.random() * 0.22;
+                skyState.nextFlashAt = nowMs + 4200 + Math.random() * 5500;
+            }
+            if (skyState.lightningAlpha > 0.004) {
+                skyState.lightningAlpha *= Math.pow(0.86, dt * 60);
+            } else {
+                skyState.lightningAlpha = 0;
+            }
+        } else if (mood !== 'storm') {
+            skyState.lightningAlpha = 0;
+        }
+
+        const targetParams = getSkyShaderParams(mood, isLightTheme);
+        const u = stepSkyUniforms(targetParams, dt, isStatic || !skyState.uniforms);
+
+        if (skyState.gl && skyState.glProgram && skyState.glUniforms) {
+            const gl = skyState.gl;
+            const loc = skyState.glUniforms;
+            gl.viewport(0, 0, skyState.canvas.width, skyState.canvas.height);
+            gl.clearColor(0, 0, 0, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.useProgram(skyState.glProgram);
+
+            if (loc.u_resolution) gl.uniform2f(loc.u_resolution, skyState.canvas.width, skyState.canvas.height);
+            if (loc.u_time) gl.uniform1f(loc.u_time, t);
+            if (loc.u_coverage) gl.uniform1f(loc.u_coverage, u.coverage);
+            if (loc.u_density) gl.uniform1f(loc.u_density, u.density);
+            if (loc.u_cirrus) gl.uniform1f(loc.u_cirrus, u.cirrus);
+            if (loc.u_sunPos) gl.uniform2f(loc.u_sunPos, u.sunPos[0], u.sunPos[1]);
+            if (loc.u_sunIntensity) gl.uniform1f(loc.u_sunIntensity, u.sunIntensity);
+            if (loc.u_windSpeed) gl.uniform1f(loc.u_windSpeed, u.windSpeed);
+            if (loc.u_opacityScale) gl.uniform1f(loc.u_opacityScale, u.opacityScale);
+            if (loc.u_flash) gl.uniform1f(loc.u_flash, mood === 'storm' ? skyState.lightningAlpha * 2.4 : 0.0);
+            if (loc.u_flashPos) gl.uniform2f(loc.u_flashPos, skyState.lightningX, skyState.lightningY);
+            if (loc.u_topColor) gl.uniform3f(loc.u_topColor, u.topColor[0], u.topColor[1], u.topColor[2]);
+            if (loc.u_bottomColor) gl.uniform3f(loc.u_bottomColor, u.bottomColor[0], u.bottomColor[1], u.bottomColor[2]);
+            if (loc.u_sunColor) gl.uniform3f(loc.u_sunColor, u.sunColor[0], u.sunColor[1], u.sunColor[2]);
+            if (loc.u_hazeColor) gl.uniform3f(loc.u_hazeColor, u.hazeColor[0], u.hazeColor[1], u.hazeColor[2]);
+
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        } else if (skyState.ctx) {
+            drawCanvas2DFallback(skyState.ctx, w, h, t, dt, isStatic, mood, isLightTheme, u);
+        }
+
+        if (skyState.fxCtx) {
+            drawWeatherFxOverlay(skyState.fxCtx, w, h, t, dt, isStatic, mood, isLightTheme, u);
+        }
+    }
+
+    function buildHorizonSceneMarkup() {
+        return `
+            <div class="indra-horizon-scene" aria-hidden="true">
+                <div class="indra-horizon-mist"></div>
+                <svg class="indra-horizon-svg" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice" focusable="false">
+                    <defs>
+                        <linearGradient id="indraSkylineMistGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+                            <stop offset="55%" stop-color="#1e3a5f" stop-opacity="0.28" />
+                            <stop offset="100%" stop-color="#0b172a" stop-opacity="0.72" />
+                        </linearGradient>
+                        <linearGradient id="indraHillFarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#1d3557" stop-opacity="0.72" />
+                            <stop offset="100%" stop-color="#0d1b2e" stop-opacity="0.92" />
+                        </linearGradient>
+                        <linearGradient id="indraHillMidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#142742" stop-opacity="0.88" />
+                            <stop offset="100%" stop-color="#091322" stop-opacity="0.98" />
+                        </linearGradient>
+                        <linearGradient id="indraHillNearGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#0e1b30" />
+                            <stop offset="100%" stop-color="#050b16" />
+                        </linearGradient>
+                        <radialGradient id="indraHouseAuraGrad" cx="50%" cy="54%" r="50%">
+                            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.48" />
+                            <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.18" />
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                        </radialGradient>
+                        <radialGradient id="indraGroundGlowGrad" cx="50%" cy="35%" r="55%">
+                            <stop offset="0%" stop-color="#fcd34d" stop-opacity="0.52" />
+                            <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.16" />
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                        </radialGradient>
+                        <linearGradient id="indraWindowAmberGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a" />
+                            <stop offset="45%" stop-color="#fbbf24" />
+                            <stop offset="100%" stop-color="#ea580c" />
+                        </linearGradient>
+                        <linearGradient id="indraRoofGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#27364f" />
+                            <stop offset="100%" stop-color="#111a2b" />
+                        </linearGradient>
+                        <linearGradient id="indraSmokeGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.5" />
+                            <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Atmospheric horizon mist wash behind hills -->
+                    <rect class="indra-horizon-mist-band" x="0" y="74" width="1440" height="166" fill="url(#indraSkylineMistGrad)" />
+
+                    <!-- Distant rolling hills -->
+                    <path class="indra-horizon-hills indra-horizon-hills--far"
+                          d="M0,176 C140,144 260,136 410,156 C560,176 660,138 820,144 C975,150 1110,126 1265,144 C1355,154 1405,162 1440,166 L1440,240 L0,240 Z"
+                          fill="url(#indraHillFarGrad)" />
+
+                    <!-- Distant town & skyline silhouettes -->
+                    <g class="indra-horizon-city" fill="#101f36" opacity="0.88">
+                        <!-- Left distant village roofs & spires -->
+                        <polygon points="118,176 118,154 134,142 150,154 150,176" />
+                        <rect x="158" y="158" width="24" height="18" rx="1" />
+                        <polygon points="188,176 188,150 202,138 216,150 216,176" />
+                        <rect x="224" y="162" width="18" height="14" rx="1" />
+                        <rect x="250" y="152" width="14" height="24" rx="1" />
+                        <polygon points="270,176 270,156 286,144 302,156 302,176" />
+                        <!-- Right distant town skyline -->
+                        <rect x="1104" y="156" width="22" height="22" rx="1" />
+                        <polygon points="1132,178 1132,150 1148,136 1164,150 1164,178" />
+                        <rect x="1172" y="148" width="16" height="30" rx="1" />
+                        <polygon points="1194,178 1194,158 1212,146 1230,158 1230,178" />
+                        <rect x="1238" y="154" width="26" height="24" rx="1" />
+                        <polygon points="1272,178 1272,152 1286,140 1300,152 1300,178" />
+                        <!-- Tiny warm distant town windows -->
+                        <g class="indra-house-glow" fill="#fbbf24" opacity="0.82">
+                            <rect x="131" y="158" width="4" height="5" rx="0.6" />
+                            <rect x="166" y="164" width="4" height="4" rx="0.6" />
+                            <rect x="199" y="155" width="4" height="5" rx="0.6" />
+                            <rect x="255" y="158" width="4" height="5" rx="0.6" />
+                            <rect x="283" y="161" width="4" height="5" rx="0.6" />
+                            <rect x="1112" y="163" width="4" height="5" rx="0.6" />
+                            <rect x="1145" y="155" width="4" height="5" rx="0.6" />
+                            <rect x="1178" y="156" width="4" height="5" rx="0.6" />
+                            <rect x="1209" y="162" width="4" height="5" rx="0.6" />
+                            <rect x="1248" y="161" width="4" height="5" rx="0.6" />
+                        </g>
+                    </g>
+
+                    <!-- Mid-ground rolling hills -->
+                    <path class="indra-horizon-hills indra-horizon-hills--mid"
+                          d="M0,192 C160,168 310,164 470,180 C610,194 745,172 900,176 C1060,180 1230,158 1440,180 L1440,240 L0,240 Z"
+                          fill="url(#indraHillMidGrad)" />
+
+                    <!-- Layered dark-toned trees & bushes (left cluster) -->
+                    <g class="indra-horizon-trees indra-horizon-trees--left" fill="#091526">
+                        <path d="M44,210 L62,150 L80,210 Z" />
+                        <path d="M68,212 L90,136 L112,212 Z" fill="#0c1c33" />
+                        <path d="M98,214 L116,158 L134,214 Z" />
+                        <circle cx="32" cy="196" r="24" />
+                        <circle cx="152" cy="198" r="20" fill="#0d1e36" />
+                        <circle cx="338" cy="198" r="22" fill="#0c1c33" />
+                        <path d="M352,212 L372,146 L392,212 Z" fill="#091526" />
+                        <path d="M380,214 L402,138 L424,214 Z" fill="#0d1f38" />
+                        <circle cx="438" cy="202" r="19" fill="#0a1628" />
+                        <path d="M510,212 L526,160 L542,212 Z" fill="#0d1d34" />
+                        <circle cx="554" cy="202" r="17" fill="#091526" />
+                    </g>
+
+                    <!-- Layered dark-toned trees & bushes (right cluster) -->
+                    <g class="indra-horizon-trees indra-horizon-trees--right" fill="#091526">
+                        <circle cx="888" cy="202" r="18" fill="#0b1a2f" />
+                        <path d="M900,214 L918,154 L936,214 Z" fill="#0d1f38" />
+                        <path d="M998,212 L1020,142 L1042,212 Z" fill="#0a172b" />
+                        <path d="M1030,214 L1048,156 L1066,214 Z" fill="#0d1e36" />
+                        <circle cx="1076" cy="200" r="22" fill="#091526" />
+                        <path d="M1316,212 L1338,140 L1360,212 Z" fill="#0c1c33" />
+                        <path d="M1348,212 L1368,152 L1388,212 Z" fill="#091526" />
+                        <circle cx="1408" cy="196" r="26" />
+                    </g>
+
+                    <!-- Ambient warm glow halo behind the cozy cottage -->
+                    <ellipse class="indra-house-glow indra-house-aura" cx="720" cy="176" rx="145" ry="74" fill="url(#indraHouseAuraGrad)" />
+
+                    <!-- Animated chimney smoke wisps -->
+                    <g class="indra-smoke-group">
+                        <path class="indra-smoke-wisp indra-smoke-wisp--1"
+                              d="M754,118 C751,106 761,96 757,84 C753,72 764,62 760,50"
+                              fill="none" stroke="url(#indraSmokeGrad)" stroke-width="5" stroke-linecap="round" />
+                        <path class="indra-smoke-wisp indra-smoke-wisp--2"
+                              d="M757,116 C763,104 753,92 762,78 C768,68 758,56 765,44"
+                              fill="none" stroke="url(#indraSmokeGrad)" stroke-width="4" stroke-linecap="round" />
+                        <ellipse class="indra-smoke-wisp indra-smoke-wisp--3"
+                                 cx="756" cy="96" rx="7" ry="4.5" fill="#e2e8f0" opacity="0.28" />
+                    </g>
+
+                    <!-- Cozy cottage / illuminated storefront near bottom center -->
+                    <g class="indra-house-group">
+                        <!-- Chimney -->
+                        <rect x="747" y="118" width="14" height="30" rx="1.5" fill="#18253a" stroke="#2c3e5e" stroke-width="0.8" />
+                        <rect x="745" y="116" width="18" height="4" rx="1" fill="#2a3b57" />
+
+                        <!-- Main cottage structure -->
+                        <rect x="664" y="152" width="112" height="58" rx="2" fill="#132036" stroke="#223554" stroke-width="1" />
+                        <!-- Cozy side porch / wing -->
+                        <rect x="634" y="168" width="32" height="42" rx="1.5" fill="#0f1b2e" stroke="#20324f" stroke-width="1" />
+                        <polygon points="628,170 650,152 666,164 666,170" fill="url(#indraRoofGrad)" stroke="#334a6e" stroke-width="0.9" />
+
+                        <!-- Pitched main roof & eaves -->
+                        <polygon points="654,155 720,114 786,155" fill="url(#indraRoofGrad)" stroke="#3b5278" stroke-width="1.2" stroke-linejoin="round" />
+                        <polygon points="670,154 720,122 770,154" fill="#1a2942" opacity="0.85" />
+
+                        <!-- Warm attic circular gable window -->
+                        <circle class="indra-house-glow" cx="720" cy="139" r="6.5" fill="url(#indraWindowAmberGrad)" stroke="#263854" stroke-width="1.4" />
+                        <line x1="720" y1="133" x2="720" y2="145" stroke="#451a03" stroke-width="0.9" opacity="0.7" />
+                        <line x1="714" y1="139" x2="726" y2="139" stroke="#451a03" stroke-width="0.9" opacity="0.7" />
+
+                        <!-- Left large storefront / living room glowing window + interior silhouette -->
+                        <rect class="indra-house-glow" x="676" y="166" width="32" height="24" rx="2" fill="url(#indraWindowAmberGrad)" stroke="#293d5c" stroke-width="1.6" />
+                        <!-- Interior pendant lamp & warm table silhouette -->
+                        <line x1="692" y1="167" x2="692" y2="174" stroke="#78350f" stroke-width="1" />
+                        <polygon points="687,174 697,174 695,178 689,178" fill="#92400e" />
+                        <path d="M681,189 L685,182 L689,189 M698,189 L698,183 L703,183 L703,189" fill="#7c2d12" opacity="0.65" />
+                        <!-- Window mullions & flower sill -->
+                        <line x1="692" y1="166" x2="692" y2="190" stroke="#1e293b" stroke-width="1.2" />
+                        <line x1="676" y1="178" x2="708" y2="178" stroke="#1e293b" stroke-width="1.1" />
+                        <rect x="674" y="190" width="36" height="3.5" rx="1" fill="#2c3e5a" />
+
+                        <!-- Right cozy window + interior plant silhouette -->
+                        <rect class="indra-house-glow" x="744" y="166" width="22" height="22" rx="2" fill="url(#indraWindowAmberGrad)" stroke="#293d5c" stroke-width="1.6" />
+                        <path d="M752,187 C752,181 756,178 758,187" fill="#78350f" opacity="0.6" />
+                        <line x1="755" y1="166" x2="755" y2="188" stroke="#1e293b" stroke-width="1.1" />
+                        <line x1="744" y1="177" x2="766" y2="177" stroke="#1e293b" stroke-width="1.1" />
+                        <rect x="742" y="188" width="26" height="3" rx="1" fill="#2c3e5a" />
+
+                        <!-- Side porch cozy window -->
+                        <rect class="indra-house-glow" x="642" y="177" width="15" height="16" rx="1.5" fill="url(#indraWindowAmberGrad)" stroke="#293d5c" stroke-width="1.4" />
+                        <line x1="649.5" y1="177" x2="649.5" y2="193" stroke="#1e293b" stroke-width="1" />
+
+                        <!-- Framed front doorway & porch awning -->
+                        <rect x="716" y="167" width="18" height="43" rx="1.5" fill="#3b2114" stroke="#2b3f5e" stroke-width="1.4" />
+                        <rect class="indra-house-glow" x="720" y="172" width="10" height="12" rx="1" fill="url(#indraWindowAmberGrad)" />
+                        <circle cx="731" cy="190" r="1.3" fill="#fcd34d" />
+                        <!-- Porch canopy & warm hanging lantern -->
+                        <polygon points="711,167 725,159 739,167" fill="#23344f" stroke="#3b5278" stroke-width="0.9" />
+                        <circle class="indra-house-glow" cx="725" cy="168.5" r="2.6" fill="#fef08a" />
+                    </g>
+
+                    <!-- Foreground ground bank & warm light reflection on porch path -->
+                    <path class="indra-horizon-ground"
+                          d="M0,210 C190,196 360,204 540,206 C650,207 790,207 910,204 C1100,199 1280,194 1440,208 L1440,240 L0,240 Z"
+                          fill="url(#indraHillNearGrad)" />
+                    <ellipse class="indra-house-glow indra-ground-reflection" cx="722" cy="214" rx="68" ry="12" fill="url(#indraGroundGlowGrad)" />
+                    <!-- Yard shrubs flanking cottage -->
+                    <g class="indra-horizon-trees indra-horizon-trees--yard" fill="#071120">
+                        <circle cx="624" cy="208" r="12" />
+                        <circle cx="636" cy="212" r="9" fill="#0b1a2f" />
+                        <circle cx="786" cy="209" r="11" />
+                        <circle cx="798" cy="213" r="8.5" fill="#0b1a2f" />
+                    </g>
+                </svg>
+            </div>
+        `;
     }
 
     function mountAtmosphericSky(options = {}) {
@@ -2208,77 +3197,42 @@
             backdrop.setAttribute('aria-hidden', 'true');
             backdrop.innerHTML = `
                 <div class="indra-sky-glow"></div>
-                <div class="indra-cloud-stage">
-                    <div class="indra-cloud-plane indra-cloud-plane--far">
-                        <span class="indra-cloud-puff indra-cloud-puff--1"></span>
-                        <span class="indra-cloud-puff indra-cloud-puff--2"></span>
-                    </div>
-                    <div class="indra-cloud-plane indra-cloud-plane--mid">
-                        <span class="indra-cloud-puff indra-cloud-puff--3"></span>
-                        <span class="indra-cloud-puff indra-cloud-puff--4"></span>
-                    </div>
-                    <div class="indra-cloud-plane indra-cloud-plane--near">
-                        <span class="indra-cloud-puff indra-cloud-puff--5"></span>
-                        <span class="indra-cloud-puff indra-cloud-puff--6"></span>
-                    </div>
-                </div>
                 <canvas id="indraCloudCanvas" class="indra-cloud-canvas" aria-hidden="true"></canvas>
+                <canvas id="indraWeatherFxCanvas" class="indra-weather-fx-canvas" aria-hidden="true"></canvas>
+                ${buildHorizonSceneMarkup()}
             `;
             document.body.prepend(backdrop);
+        } else {
+            if (!backdrop.querySelector('.indra-horizon-scene')) {
+                backdrop.insertAdjacentHTML('beforeend', buildHorizonSceneMarkup());
+            }
+            const horizonEl = backdrop.querySelector('.indra-horizon-scene');
+            let existingCloudCanvas = document.getElementById('indraCloudCanvas');
+            if (!existingCloudCanvas) {
+                existingCloudCanvas = document.createElement('canvas');
+                existingCloudCanvas.id = 'indraCloudCanvas';
+                existingCloudCanvas.className = 'indra-cloud-canvas';
+                existingCloudCanvas.setAttribute('aria-hidden', 'true');
+                if (horizonEl) {
+                    backdrop.insertBefore(existingCloudCanvas, horizonEl);
+                } else {
+                    backdrop.appendChild(existingCloudCanvas);
+                }
+            }
+            if (!document.getElementById('indraWeatherFxCanvas')) {
+                const fxEl = document.createElement('canvas');
+                fxEl.id = 'indraWeatherFxCanvas';
+                fxEl.className = 'indra-weather-fx-canvas';
+                fxEl.setAttribute('aria-hidden', 'true');
+                if (horizonEl) {
+                    backdrop.insertBefore(fxEl, horizonEl);
+                } else {
+                    backdrop.appendChild(fxEl);
+                }
+            }
         }
 
         document.body.classList.add('indra-has-sky');
-
-        const canvas = document.getElementById('indraCloudCanvas');
-        if (canvas && !skyState.mounted) {
-            skyState.mounted = true;
-            skyState.canvas = canvas;
-            skyState.ctx = canvas.getContext ? canvas.getContext('2d') : null;
-
-            const resizeCanvas = () => {
-                if (!skyState.canvas || typeof window === 'undefined') return;
-                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-                const w = window.innerWidth || 1280;
-                const h = window.innerHeight || 720;
-                skyState.width = w;
-                skyState.height = h;
-                skyState.canvas.width = Math.floor(w * dpr);
-                skyState.canvas.height = Math.floor(h * dpr);
-                if (skyState.ctx) {
-                    skyState.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                }
-                initSkyParticles(w, h);
-                drawSkyFrame(performance.now ? performance.now() : Date.now(), true);
-            };
-
-            resizeCanvas();
-            if (typeof window !== 'undefined') {
-                window.addEventListener('resize', resizeCanvas);
-            }
-
-            const reducedMotion = typeof window !== 'undefined' && window.matchMedia &&
-                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-            if (!reducedMotion && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-                const tick = (ts) => {
-                    if (document.visibilityState !== 'hidden') {
-                        drawSkyFrame(ts, false);
-                    }
-                    skyState.rafId = window.requestAnimationFrame(tick);
-                };
-                skyState.rafId = window.requestAnimationFrame(tick);
-            }
-        }
-
-        if (!skyState.weatherBound) {
-            skyState.weatherBound = true;
-            on('weather-updated', (bundle) => {
-                updateSkyMood(bundle);
-            });
-            on('settings-change', () => {
-                drawSkyFrame(typeof performance !== 'undefined' ? performance.now() : Date.now(), true);
-            });
-        }
 
         if (options.mood) {
             updateSkyMood(options.mood);
@@ -2291,6 +3245,178 @@
                 const cached = getCacheEntry(getCoordCacheKey('forecast', active.latitude, active.longitude), CACHE_TTL.WEATHER_MS, true);
                 if (cached?.data) updateSkyMood(cached.data);
             }
+        }
+
+        let canvas = document.getElementById('indraCloudCanvas');
+        const fxCanvas = document.getElementById('indraWeatherFxCanvas');
+
+        if (canvas && !skyState.mounted) {
+            skyState.mounted = true;
+
+            const glSetup = initWebGLSky(canvas);
+            if (glSetup) {
+                skyState.renderer = glSetup.rendererName;
+                skyState.gl = glSetup.gl;
+                skyState.glProgram = glSetup.program;
+                skyState.glBuffer = glSetup.buffer;
+                skyState.glUniforms = glSetup.uniforms;
+                skyState.ctx = null;
+            } else {
+                // Ensure fresh canvas element if WebGL partially claimed the original canvas
+                if (canvas.parentNode && typeof document.createElement === 'function') {
+                    const freshCanvas = document.createElement('canvas');
+                    freshCanvas.id = 'indraCloudCanvas';
+                    freshCanvas.className = 'indra-cloud-canvas';
+                    freshCanvas.setAttribute('aria-hidden', 'true');
+                    canvas.parentNode.replaceChild(freshCanvas, canvas);
+                    canvas = freshCanvas;
+                }
+                skyState.renderer = 'canvas2d';
+                skyState.gl = null;
+                skyState.glProgram = null;
+                skyState.glUniforms = null;
+                skyState.ctx = canvas.getContext ? canvas.getContext('2d') : null;
+                buildProceduralCloudSprites();
+            }
+
+            skyState.canvas = canvas;
+            skyState.fxCanvas = fxCanvas || null;
+            skyState.fxCtx = fxCanvas && fxCanvas.getContext ? fxCanvas.getContext('2d') : null;
+
+            if (canvas.setAttribute) {
+                canvas.setAttribute('data-sky-renderer', skyState.renderer);
+            }
+            if (backdrop.setAttribute) {
+                backdrop.setAttribute('data-sky-renderer', skyState.renderer);
+            }
+
+            const getNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+
+            const resizeCanvas = () => {
+                if (!skyState.canvas || typeof window === 'undefined') return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                const cloudDpr = skyState.gl ? Math.min(dpr, 1.25) : dpr;
+                const w = window.innerWidth || 1280;
+                const h = window.innerHeight || 720;
+                skyState.width = w;
+                skyState.height = h;
+                skyState.dpr = cloudDpr;
+                skyState.fxDpr = dpr;
+
+                skyState.canvas.width = Math.max(1, Math.floor(w * cloudDpr));
+                skyState.canvas.height = Math.max(1, Math.floor(h * cloudDpr));
+                if (skyState.ctx && typeof skyState.ctx.setTransform === 'function') {
+                    skyState.ctx.setTransform(cloudDpr, 0, 0, cloudDpr, 0, 0);
+                }
+
+                if (skyState.fxCanvas) {
+                    skyState.fxCanvas.width = Math.max(1, Math.floor(w * dpr));
+                    skyState.fxCanvas.height = Math.max(1, Math.floor(h * dpr));
+                    if (skyState.fxCtx && typeof skyState.fxCtx.setTransform === 'function') {
+                        skyState.fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    }
+                }
+
+                initSkyParticles(w, h);
+                drawSkyFrame(getNow(), true);
+            };
+
+            const motionQuery = typeof window !== 'undefined' && window.matchMedia
+                ? window.matchMedia('(prefers-reduced-motion: reduce)')
+                : null;
+            skyState.reducedMotion = Boolean(motionQuery && motionQuery.matches);
+
+            const stopLoop = () => {
+                if (skyState.rafId !== null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+                    window.cancelAnimationFrame(skyState.rafId);
+                }
+                skyState.rafId = null;
+            };
+
+            const startLoop = () => {
+                if (skyState.reducedMotion) return;
+                if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+                if (skyState.rafId !== null) return;
+                if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') return;
+
+                skyState.lastTs = 0;
+                const tick = (ts) => {
+                    skyState.rafId = null;
+                    if (skyState.reducedMotion || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) {
+                        return;
+                    }
+                    drawSkyFrame(ts, false);
+                    skyState.rafId = window.requestAnimationFrame(tick);
+                };
+                skyState.rafId = window.requestAnimationFrame(tick);
+            };
+
+            resizeCanvas();
+
+            if (!skyState.listenersBound && typeof window !== 'undefined') {
+                skyState.listenersBound = true;
+                window.addEventListener('resize', resizeCanvas);
+
+                if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'hidden') {
+                            stopLoop();
+                        } else {
+                            skyState.lastTs = 0;
+                            drawSkyFrame(getNow(), true);
+                            startLoop();
+                        }
+                    });
+                }
+
+                if (motionQuery) {
+                    const onMotionChange = (evt) => {
+                        skyState.reducedMotion = Boolean(evt.matches);
+                        if (skyState.reducedMotion) {
+                            stopLoop();
+                            drawSkyFrame(getNow(), true);
+                        } else {
+                            startLoop();
+                        }
+                    };
+                    if (typeof motionQuery.addEventListener === 'function') {
+                        motionQuery.addEventListener('change', onMotionChange);
+                    } else if (typeof motionQuery.addListener === 'function') {
+                        motionQuery.addListener(onMotionChange);
+                    }
+                }
+
+                if (skyState.canvas && typeof skyState.canvas.addEventListener === 'function') {
+                    skyState.canvas.addEventListener('webglcontextlost', (e) => {
+                        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                        stopLoop();
+                    });
+                    skyState.canvas.addEventListener('webglcontextrestored', () => {
+                        const restored = initWebGLSky(skyState.canvas);
+                        if (restored) {
+                            skyState.gl = restored.gl;
+                            skyState.glProgram = restored.program;
+                            skyState.glBuffer = restored.buffer;
+                            skyState.glUniforms = restored.uniforms;
+                            skyState.renderer = restored.rendererName;
+                        }
+                        resizeCanvas();
+                        startLoop();
+                    });
+                }
+            }
+
+            startLoop();
+        }
+
+        if (!skyState.weatherBound) {
+            skyState.weatherBound = true;
+            on('weather-updated', (bundle) => {
+                updateSkyMood(bundle);
+            });
+            on('settings-change', () => {
+                drawSkyFrame(typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(), true);
+            });
         }
 
         return backdrop;
@@ -2553,6 +3679,9 @@
             document.body.setAttribute('data-theme', resolved);
             document.body.classList.toggle('dark', isDark);
             document.body.classList.toggle('light', !isDark);
+        }
+        if (skyState.mounted) {
+            drawSkyFrame(typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(), true);
         }
         return resolved;
     }
