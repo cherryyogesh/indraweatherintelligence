@@ -136,62 +136,73 @@
 
                 <!-- Live Hero Weather Showcase Card -->
                 <article class="indra-card indra-card--glass hero-showcase-card" id="heroShowcaseCard" aria-label="Live Local Weather Showcase">
-                    <div class="showcase-header">
-                        <div class="showcase-loc">
-                            <span class="showcase-kicker"><i class="fa-solid fa-satellite-dish"></i> Active Station</span>
-                            <h2 id="heroCityName" class="showcase-city">Detecting location...</h2>
-                            <p id="heroRegion" class="showcase-region">--</p>
+                    <div class="globe-stage">
+                        <canvas id="heroWorldGlobe" aria-label="Interactive 3D World Globe"></canvas>
+                        <div class="globe-hud-top">
+                            <span id="globeStatusPill" class="globe-status-pill">
+                                <span class="globe-pulse-dot" aria-hidden="true"></span>
+                                <span class="globe-status-text">Live World Globe</span>
+                            </span>
+                            <span id="heroGlobeCoords" class="globe-coords-badge indra-tabular">--° N, --° E</span>
                         </div>
-                        <div class="showcase-actions">
-                            <button type="button" id="saveCityBtn" class="indra-btn indra-btn--sm" title="Save active city" aria-pressed="false">
-                                <i class="fa-regular fa-star"></i>
-                                <span>Save</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="showcase-main">
-                        <div class="showcase-icon-box" id="heroConditionIconWrap">
-                            <i id="heroConditionIcon" data-weather="icon" class="fa-solid fa-cloud-sun hero-condition-icon" aria-hidden="true"></i>
-                        </div>
-                        <div class="showcase-temp-block">
-                            <div id="heroTemp" class="showcase-temp indra-tabular">--</div>
-                            <div id="heroDesc" class="showcase-desc">Syncing live telemetry...</div>
-                            <div id="heroLocalTime" class="showcase-time">Awaiting station update</div>
-                        </div>
-                        <div class="showcase-highlow indra-tabular">
-                            <div><span>Feels Like</span><strong id="heroFeelsLike">--</strong></div>
-                            <div><span>High / Low</span><strong id="heroHighLow">-- / --</strong></div>
+                        <div class="globe-hud-bottom">
+                            <div class="showcase-loc">
+                                <h2 id="heroCityName" class="showcase-city">Detecting location...</h2>
+                                <p id="heroRegion" class="showcase-region">--</p>
+                            </div>
+                            <div class="showcase-actions">
+                                <button type="button" id="saveCityBtn" class="indra-btn indra-btn--sm" title="Save active city" aria-pressed="false">
+                                    <i class="fa-regular fa-star"></i>
+                                    <span>Save</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="showcase-metrics-grid indra-tabular">
-                        <div class="showcase-metric">
-                            <span>Humidity</span>
-                            <strong id="heroHumidity">--</strong>
+                    <div class="showcase-telemetry">
+                        <div class="showcase-main">
+                            <div class="showcase-icon-box" id="heroConditionIconWrap">
+                                <i id="heroConditionIcon" data-weather="icon" class="fa-solid fa-cloud-sun hero-condition-icon" aria-hidden="true"></i>
+                            </div>
+                            <div class="showcase-temp-block">
+                                <div id="heroTemp" class="showcase-temp indra-tabular">--</div>
+                                <div id="heroDesc" class="showcase-desc">Syncing live telemetry...</div>
+                                <div id="heroLocalTime" class="showcase-time">Awaiting station update</div>
+                            </div>
+                            <div class="showcase-highlow indra-tabular">
+                                <div><span>Feels Like</span><strong id="heroFeelsLike">--</strong></div>
+                                <div><span>High / Low</span><strong id="heroHighLow">-- / --</strong></div>
+                            </div>
                         </div>
-                        <div class="showcase-metric">
-                            <span>Wind</span>
-                            <strong id="heroWind">--</strong>
-                        </div>
-                        <div class="showcase-metric">
-                            <span>UV Index</span>
-                            <strong id="heroUv">--</strong>
-                        </div>
-                    </div>
 
-                    <div class="showcase-badges-row">
-                        <span id="heroAqiPill" class="indra-badge indra-badge--neutral">US AQI: --</span>
-                        <span id="heroHazardBadge" class="indra-badge indra-badge--neutral">Hazards: Checking...</span>
-                    </div>
-
-                    <div class="showcase-sparkline-box">
-                        <div class="sparkline-header">
-                            <span>Next 12h Temperature Trend</span>
-                            <a href="forecast.html">48h Curve <i class="fa-solid fa-arrow-right"></i></a>
+                        <div class="showcase-metrics-grid indra-tabular">
+                            <div class="showcase-metric">
+                                <span>Humidity</span>
+                                <strong id="heroHumidity">--</strong>
+                            </div>
+                            <div class="showcase-metric">
+                                <span>Wind</span>
+                                <strong id="heroWind">--</strong>
+                            </div>
+                            <div class="showcase-metric">
+                                <span>UV Index</span>
+                                <strong id="heroUv">--</strong>
+                            </div>
                         </div>
-                        <div class="sparkline-canvas-wrap">
-                            <canvas id="heroSparkline"></canvas>
+
+                        <div class="showcase-badges-row">
+                            <span id="heroAqiPill" class="indra-badge indra-badge--neutral">US AQI: --</span>
+                            <span id="heroHazardBadge" class="indra-badge indra-badge--neutral">Hazards: Checking...</span>
+                        </div>
+
+                        <div class="showcase-sparkline-box">
+                            <div class="sparkline-header">
+                                <span>Next 12h Temperature Trend</span>
+                                <a href="forecast.html">48h Curve <i class="fa-solid fa-arrow-right"></i></a>
+                            </div>
+                            <div class="sparkline-canvas-wrap">
+                                <canvas id="heroSparkline"></canvas>
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -299,6 +310,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="weather-api.js"></script>
+    <script src="globe.js"></script>
     <script src="script.js"></script>
 </body>
 

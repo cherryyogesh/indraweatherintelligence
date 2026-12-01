@@ -9,6 +9,9 @@
     const state = {
         bundle: null,
         sparklineChart: null,
+        globe: null,
+        globeTargetKey: null,
+        globeStatusTimer: null,
         map: {
             instance: null,
             baseLayer: null,
@@ -177,15 +180,93 @@
         }
     }
 
+    function formatGlobeCoords(lat, lon) {
+        const latNum = Number(lat);
+        const lonNum = Number(lon);
+        if (!Number.isFinite(latNum) || !Number.isFinite(lonNum)) return '--° N, --° E';
+        const ns = latNum >= 0 ? 'N' : 'S';
+        const ew = lonNum >= 0 ? 'E' : 'W';
+        return `${Math.abs(latNum).toFixed(2)}° ${ns}, ${Math.abs(lonNum).toFixed(2)}° ${ew}`;
+    }
+
+    function setGlobeStatus(text, isFlying = false) {
+        const pill = $('#globeStatusPill');
+        if (!pill) return;
+        const textEl = $('.globe-status-text', pill) || pill;
+        textEl.textContent = text;
+        pill.classList.toggle('is-flying', Boolean(isFlying));
+    }
+
+    function resolveGlobeMood(bundle) {
+        const cur = bundle?.current || {};
+        const code = Number(cur.weatherCode ?? cur.weather_code ?? 0);
+        const precip = Number(cur.precipitation ?? 0);
+        const cloudCover = Number(cur.cloudCover ?? cur.cloud_cover ?? 0);
+        const isDay = cur.isDay !== undefined ? Boolean(cur.isDay) : true;
+        if ([95, 96, 99].includes(code)) return 'storm';
+        if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code) || precip > 0.2) return 'rain';
+        if (!isDay) return 'night';
+        if (cloudCover >= 65 || [3, 45, 48].includes(code)) return 'cloudy';
+        return 'day';
+    }
+
+    function getLocationKey(loc) {
+        if (!loc || !Number.isFinite(Number(loc.latitude)) || !Number.isFinite(Number(loc.longitude))) return null;
+        return `${Number(loc.latitude).toFixed(4)},${Number(loc.longitude).toFixed(4)},${String(loc.name || '').trim().toLowerCase()}`;
+    }
+
+    function syncGlobeToLocation(loc, options = {}) {
+        if (!loc) return;
+        const lat = Number(loc.latitude);
+        const lon = Number(loc.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+        setText('#heroGlobeCoords', formatGlobeCoords(lat, lon));
+
+        if (options.updateHeader !== false) {
+            const regionParts = [loc.admin1, loc.country].filter((p) => p && p !== loc.name);
+            setText('#heroCityName', loc.name || 'Active Station');
+            setText('#heroRegion', regionParts.join(', ') || `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`);
+            updateSaveCityButton(loc);
+        }
+
+        const key = getLocationKey(loc);
+        const isNewTarget = Boolean(key && key !== state.globeTargetKey);
+        if (state.globe && (options.forceFly || isNewTarget)) {
+            state.globeTargetKey = key;
+            clearTimeout(state.globeStatusTimer);
+            setGlobeStatus(`Flying to ${loc.name || 'Location'}...`, true);
+
+            if (typeof state.globe.flyTo === 'function') {
+                state.globe.flyTo({
+                    name: loc.name || 'Location',
+                    country: loc.country || '',
+                    latitude: lat,
+                    longitude: lon,
+                    tempText: options.tempText,
+                    mood: options.mood
+                });
+            }
+
+            state.globeStatusTimer = setTimeout(() => {
+                state.globeStatusTimer = null;
+                setGlobeStatus('Tracking Live', false);
+            }, 1150);
+        }
+    }
+
     async function triggerGpsDetection() {
         const btns = [$('#gpsLocationBtn'), $('#topbarGpsBtn')].filter(Boolean);
         btns.forEach((b) => { b.disabled = true; });
+        setGlobeStatus('Detecting GPS...', true);
         try {
             const loc = await window.IndraWeather.detectLocation({ setActive: true });
             const input = $('#citySearchInput');
             if (input) input.value = loc.name;
+            syncGlobeToLocation(loc);
             showStatusBanner(`Location updated to ${window.IndraWeather.formatLocationLabel(loc)}.`, 'info', { autoHideMs: 3000 });
         } catch (err) {
+            setGlobeStatus(state.bundle?.location ? 'Tracking Live' : 'Live World Globe', false);
             showStatusBanner(err.message || 'Could not access GPS location. Search for a city instead.', 'error', { autoHideMs: 5000 });
         } finally {
             btns.forEach((b) => { b.disabled = false; });
@@ -246,6 +327,7 @@
         const input = $('#citySearchInput');
         if (input) input.value = city.name;
         closeSearchDropdown();
+        syncGlobeToLocation(city, { forceFly: true });
         window.IndraWeather.setLocation(city);
     }
 
@@ -473,6 +555,28 @@
 
         setText('#heroCityName', location?.name || 'Active Station');
         setText('#heroRegion', regionParts.join(', ') || (location ? `${location.latitude}°, ${location.longitude}°` : '--'));
+        setText('#heroGlobeCoords', formatGlobeCoords(location?.latitude, location?.longitude));
+
+        if (location && state.globe) {
+            const tempText = current ? IW.formatTemp(current.temp) : '--';
+            const mood = resolveGlobeMood(bundle);
+            const locKey = getLocationKey(location);
+            if (locKey && locKey !== state.globeTargetKey) {
+                syncGlobeToLocation(location, { tempText, mood, updateHeader: false });
+            } else if (typeof state.globe.setLocationMeta === 'function') {
+                state.globe.setLocationMeta({
+                    name: location.name || 'Active Station',
+                    country: location.country || '',
+                    latitude: Number(location.latitude),
+                    longitude: Number(location.longitude),
+                    tempText,
+                    mood
+                });
+            }
+            if (!state.globeStatusTimer) {
+                setGlobeStatus('Tracking Live', false);
+            }
+        }
 
         if (current) {
             const iconWrap = $('#heroConditionIconWrap');
@@ -531,6 +635,11 @@
 
     function renderLocationRequiredState() {
         state.bundle = null;
+        state.globeTargetKey = null;
+        clearTimeout(state.globeStatusTimer);
+        state.globeStatusTimer = null;
+        setGlobeStatus('Awaiting Location', false);
+        setText('#heroGlobeCoords', '--° N, --° E');
         setText('#heroCityName', 'Location Needed');
         setText('#heroRegion', 'Search a city or enable browser GPS');
         setText('#heroTemp', '--');
@@ -615,6 +724,9 @@
     }
 
     async function loadHeroWeather(locationOverride) {
+        if (locationOverride) {
+            syncGlobeToLocation(locationOverride);
+        }
         try {
             const bundle = await window.IndraWeather.fetchAllWeather(locationOverride);
             state.bundle = bundle;
@@ -650,13 +762,26 @@
             themeButtonSelector: '#themeBtn',
             onThemeChange: (nextTheme) => {
                 updateThemeButtonIcon(nextTheme);
+                if (state.globe && typeof state.globe.setTheme === 'function') {
+                    state.globe.setTheme(nextTheme);
+                }
                 if (state.bundle) renderSparkline((state.bundle.hourly || []).slice(0, 12));
             }
         });
 
+        const globeCanvas = $('#heroWorldGlobe');
+        if (globeCanvas && window.IndraGlobe && typeof window.IndraGlobe.mount === 'function') {
+            state.globe = window.IndraGlobe.mount(globeCanvas, { theme: settings.theme });
+        }
+
+        const initialLoc = window.IndraWeather.getLocation();
+        if (initialLoc) {
+            syncGlobeToLocation(initialLoc);
+        }
+
         updateThemeButtonIcon(settings.theme);
         updateUnitButtonLabel(settings);
-        updateSaveCityButton(window.IndraWeather.getLocation());
+        updateSaveCityButton(initialLoc);
         renderBentoSummaries(null);
         updateClock();
         setInterval(updateClock, 1000);
@@ -699,6 +824,7 @@
                 renderLocationRequiredState();
                 return;
             }
+            syncGlobeToLocation(loc);
             loadHeroWeather(loc);
         });
 
@@ -706,6 +832,9 @@
             updateThemeButtonIcon(nextSettings.theme);
             updateUnitButtonLabel(nextSettings);
             updateClock();
+            if (state.globe && typeof state.globe.setTheme === 'function') {
+                state.globe.setTheme(nextSettings.theme);
+            }
             if (state.bundle) renderHeroShowcase(state.bundle);
             else renderBentoSummaries(null);
         });
